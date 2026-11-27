@@ -4,6 +4,7 @@ import { Console } from '../src/Console';
 import { Constants } from '../src/Constants';
 import { Environment } from '../src/Environment';
 import { Container } from '../src/nElement/handlers/Container';
+import { Detector, Eventer } from '../src/Decorators';
 
 // polyfill CSSStyleSheet.replaceSync for jsdom
 if (typeof CSSStyleSheet.prototype.replaceSync !== 'function') {
@@ -761,6 +762,648 @@ describe('ContextBinder', () => {
                 expect.stringContaining('should be configurable')
             );
             errorSpy.mockRestore();
+        });
+    });
+
+    describe('@Detector() + @Eventer() on the same property', () => {
+        // A property carrying both decorators used to be decorated by the detector only: the eventer pass
+        // then found an accessor and rejected it with "has getter or setter". Both now share the detector's
+        // accessor - a deep-unequal assignment schedules change detection AND dispatches the eventer's event.
+        let errorSpy: jest.SpyInstance;
+
+        function createBinder(detectors: string[], eventers: Map<string, string>): ContextBinder {
+            return new ContextBinder(null, null, undefined, false, false, undefined,
+                                     () => new Set(detectors), () => eventers);
+        }
+
+        // `initial` holds what was dispatched by bind and the first cycle (the initial-value announcement);
+        // `details` starts empty after that and collects what later assignments dispatch
+        function bindCombined(context: any, eventName: string = 'value-changed'): { binder: ContextBinder; initial: any[]; details: any[]; detectSpy: jest.SpyInstance } {
+            const binder = createBinder(['value'], new Map([['value', eventName]]));
+            const el = document.createElement('div');
+            const details: any[] = [];
+            el.addEventListener(eventName, event => details.push((event as CustomEvent).detail));
+
+            binder.bind(el, context, false, false);
+            jest.runAllTimers();
+
+            const initial = details.splice(0);
+
+            const detectSpy = jest.spyOn((binder as any).rootNElement, 'detectChanges');
+            detectSpy.mockClear();
+
+            return { binder, initial, details, detectSpy };
+        }
+
+        beforeEach(() => {
+            jest.useFakeTimers();
+            errorSpy = jest.spyOn(Console, 'error').mockImplementation(() => {});
+        });
+
+        afterEach(() => {
+            errorSpy.mockRestore();
+            jest.useRealTimers();
+            document.body.replaceChildren();
+        });
+
+        it('should decorate the property without an error', () => {
+            const context: any = { value: 1 };
+            const { binder } = bindCombined(context);
+
+            expect(errorSpy).not.toHaveBeenCalled();
+            expect(context.value).toBe(1);
+            context.value = 2;
+            expect(context.value).toBe(2);
+
+            binder.dispose();
+        });
+
+        it('should both schedule change detection and dispatch the event on a change', () => {
+            const context: any = { value: 1 };
+            const { binder, details, detectSpy } = bindCombined(context);
+
+            context.value = 2;
+
+            expect(details).toEqual([2]);                  // dispatched synchronously from the setter
+            expect(detectSpy).not.toHaveBeenCalled();      // detection is debounced...
+            jest.runAllTimers();
+            expect(detectSpy).toHaveBeenCalledTimes(1);    // ...and runs once
+
+            binder.dispose();
+        });
+
+        it('should dispatch once per change while debounced detection coalesces', () => {
+            const context: any = { value: 1 };
+            const { binder, details, detectSpy } = bindCombined(context);
+
+            context.value = 2;
+            context.value = 3;
+            jest.runAllTimers();
+
+            expect(details).toEqual([2, 3]);
+            expect(detectSpy).toHaveBeenCalledTimes(1);
+
+            binder.dispose();
+        });
+
+        it('should neither dispatch nor detect when the same value is assigned', () => {
+            const context: any = { value: 'same' };
+            const { binder, details, detectSpy } = bindCombined(context);
+
+            context.value = 'same';
+            jest.runAllTimers();
+
+            expect(details).toEqual([]);
+            expect(detectSpy).not.toHaveBeenCalled();
+
+            binder.dispose();
+        });
+
+        it('should neither dispatch nor detect on a deep-equal replacement', () => {
+            const context: any = { value: { a: [1, 2] } };
+            const { binder, details, detectSpy } = bindCombined(context);
+
+            context.value = { a: [1, 2] };
+            jest.runAllTimers();
+
+            expect(details).toEqual([]);
+            expect(detectSpy).not.toHaveBeenCalled();
+
+            binder.dispose();
+        });
+
+        it('should dispatch the new object itself as the detail on a deep-unequal replacement', () => {
+            const context: any = { value: { a: 1 } };
+            const { binder, details } = bindCombined(context);
+
+            const next = { a: 2 };
+            context.value = next;
+
+            expect(details).toHaveLength(1);
+            expect(details[0]).toBe(next);
+
+            binder.dispose();
+        });
+
+        it('should dispatch "no detail" (null) when the value becomes undefined, like a plain eventer', () => {
+            const context: any = { value: 'v' };
+            const { binder, details, detectSpy } = bindCombined(context);
+
+            context.value = undefined;
+            jest.runAllTimers();
+
+            expect(details).toEqual([null]);
+            expect(detectSpy).toHaveBeenCalledTimes(1);
+
+            binder.dispose();
+        });
+
+        it('should dispatch on the root element without bubbling, like a plain eventer', () => {
+            const context: any = { value: 1 };
+            const parent = document.createElement('section');
+            const binder = createBinder(['value'], new Map([['value', 'value-changed']]));
+            const el = document.createElement('div');
+            parent.appendChild(el);
+
+            const dispatchSpy = jest.spyOn(el, 'dispatchEvent');
+            const parentListener = jest.fn();
+            parent.addEventListener('value-changed', parentListener);
+
+            binder.bind(el, context, false, false);
+            dispatchSpy.mockClear();
+
+            context.value = 2;
+
+            expect(dispatchSpy).toHaveBeenCalledTimes(1);
+            const event = dispatchSpy.mock.calls[0][0] as CustomEvent;
+            expect(event.type).toBe('value-changed');
+            expect(event.bubbles).toBe(false);
+            expect(event.composed).toBe(false);
+            expect(parentListener).not.toHaveBeenCalled();
+
+            binder.dispose();
+        });
+
+        it('should use the registered (custom) event name', () => {
+            const context: any = { value: 1 };
+            const { binder, details } = bindCombined(context, 'custom:ready');
+
+            context.value = 2;
+
+            expect(details).toEqual([2]);
+
+            binder.dispose();
+        });
+
+        it('should expose the new value through the getter while the event is dispatched', () => {
+            const context: any = { value: 1 };
+            const binder = createBinder(['value'], new Map([['value', 'value-changed']]));
+            const el = document.createElement('div');
+            const seen: any[] = [];
+            el.addEventListener('value-changed', () => seen.push(context.value));
+
+            binder.bind(el, context, false, false);
+            jest.runAllTimers();
+            seen.length = 0;                               // drop the initial-value announcement
+
+            context.value = 2;
+
+            expect(seen).toEqual([2]);
+
+            binder.dispose();
+        });
+
+        it('should keep detector-only and eventer-only properties of the same context independent', () => {
+            const context: any = { both: 0, detectorOnly: 0, eventerOnly: 'init' };
+            const binder = createBinder(['both', 'detectorOnly'],
+                                        new Map([['both', 'both-changed'], ['eventerOnly', 'eventer-only-changed']]));
+            const el = document.createElement('div');
+            const events: string[] = [];
+            el.addEventListener('both-changed', e => events.push(`both:${(e as CustomEvent).detail}`));
+            el.addEventListener('eventer-only-changed', e => events.push(`eventerOnly:${(e as CustomEvent).detail}`));
+
+            binder.bind(el, context, false, false);
+            jest.runAllTimers();
+
+            // both the combined and the eventer-only property announce their initial value
+            expect(events).toHaveLength(2);
+            expect(events).toEqual(expect.arrayContaining(['both:0', 'eventerOnly:init']));
+            events.length = 0;
+
+            const detectSpy = jest.spyOn((binder as any).rootNElement, 'detectChanges');
+            detectSpy.mockClear();
+
+            context.detectorOnly = 1;                      // detects, no event
+            jest.runAllTimers();
+            expect(events).toEqual([]);
+            expect(detectSpy).toHaveBeenCalledTimes(1);
+
+            detectSpy.mockClear();
+            context.eventerOnly = 'next';                  // event, no detection
+            jest.runAllTimers();
+            expect(events).toEqual(['eventerOnly:next']);
+            expect(detectSpy).not.toHaveBeenCalled();
+
+            events.length = 0;
+            context.both = 1;                              // both
+            jest.runAllTimers();
+            expect(events).toEqual(['both:1']);
+            expect(detectSpy).toHaveBeenCalledTimes(1);
+
+            expect(errorSpy).not.toHaveBeenCalled();
+            binder.dispose();
+        });
+
+        it('should still take the plain eventer path when the context has no detectors', () => {
+            const context: any = { value: 'init' };
+            const binder = createBinder([], new Map([['value', 'value-changed']]));
+            const el = document.createElement('div');
+            const details: any[] = [];
+            el.addEventListener('value-changed', e => details.push((e as CustomEvent).detail));
+
+            binder.bind(el, context, false, false);
+            jest.runAllTimers();
+            context.value = 'next';
+
+            expect(details).toEqual(['init', 'next']);
+            expect(errorSpy).not.toHaveBeenCalled();
+            binder.dispose();
+        });
+
+        // A property the detector cannot decorate is left in the eventer map, so the eventer pass tries it
+        // again and logs the same error a second time - each decorator reports its own failure.
+        it('should report an accessor property from both decorators and leave it inert', () => {
+            const context: any = {};
+            Object.defineProperty(context, 'value', { get: () => 1, set: () => {}, configurable: true, enumerable: true });
+
+            const binder = createBinder(['value'], new Map([['value', 'value-changed']]));
+            const el = document.createElement('div');
+            const listener = jest.fn();
+            el.addEventListener('value-changed', listener);
+
+            binder.bind(el, context, false, false);
+            jest.runAllTimers();
+            context.value = 2;
+
+            const accessorErrors = errorSpy.mock.calls.filter(call => String(call[1]).includes('has getter or setter'));
+            expect(accessorErrors).toHaveLength(2);
+            expect(accessorErrors[0][0]).toBe(context);
+            expect(accessorErrors[1][0]).toBe(context);
+            expect(listener).not.toHaveBeenCalled();
+
+            binder.dispose();
+        });
+
+        it('should report a non-configurable property from both decorators and leave it inert', () => {
+            const context: any = {};
+            Object.defineProperty(context, 'value', { value: 1, writable: true, configurable: false, enumerable: true });
+
+            const binder = createBinder(['value'], new Map([['value', 'value-changed']]));
+            const el = document.createElement('div');
+            const listener = jest.fn();
+            el.addEventListener('value-changed', listener);
+
+            binder.bind(el, context, false, false);
+            jest.runAllTimers();
+            context.value = 2;
+
+            const configurableErrors = errorSpy.mock.calls.filter(call => String(call[1]).includes('should be configurable'));
+            expect(configurableErrors).toHaveLength(2);
+            expect(listener).not.toHaveBeenCalled();
+
+            binder.dispose();
+        });
+
+        describe('initial value announcement', () => {
+            // A plain @Eventer announces a non-undefined initial value once, on the first onDetectChangesDone,
+            // and only while it still equals the initial value (R8-2). The combined property announces from
+            // the `handled` callback of getSetifyFromArrayOrSet with the same rules: deferred to the first
+            // onDetectChangesDone, skipped for an undefined initial value, guarded by Helpers.equals.
+            // Every case is checked side by side against a plain eventer.
+
+            // what a debounced bind (a component with inputs) dispatches when `beforeFirstCycle` runs in the
+            // window between bind() and the first cycle - typically nb-in delivery from the parent
+            function dispatched(detectors: string[], initial: any, beforeFirstCycle: (context: any) => void): { duringBind: any[]; all: any[] } {
+                const binder = createBinder(detectors, new Map([['value', 'value-changed']]));
+                const el = document.createElement('div');
+                const details: any[] = [];
+                el.addEventListener('value-changed', event => details.push((event as CustomEvent).detail));
+
+                const context: any = { value: initial };
+                binder.bind(el, context, false, true);
+                const duringBind = details.slice();
+
+                beforeFirstCycle(context);
+                jest.runAllTimers();
+                binder.dispose();
+
+                return { duringBind, all: details };
+            }
+
+            const combined = (initial: any, beforeFirstCycle: (context: any) => void = () => {}) => dispatched(['value'], initial, beforeFirstCycle);
+            const plain = (initial: any, beforeFirstCycle: (context: any) => void = () => {}) => dispatched([], initial, beforeFirstCycle);
+
+            it('should announce a non-undefined initial value exactly once', () => {
+                const context: any = { value: 'init' };
+                const { binder, initial } = bindCombined(context);
+
+                expect(initial).toEqual(['init']);
+
+                binder.dispose();
+            });
+
+            it.each([
+                ['zero', 0],
+                ['false', false],
+                ['an empty string', ''],
+                ['null', null],
+                ['NaN', NaN]
+            ])('should announce an untouched falsy initial value that is %s, like a plain eventer', (_, value) => {
+                expect(combined(value).all).toEqual([value]);
+                expect(plain(value).all).toEqual([value]);
+            });
+
+            it('should announce the initial object by reference', () => {
+                const value = { a: 1 };
+                const { all } = combined(value);
+
+                expect(all).toHaveLength(1);
+                expect(all[0]).toBe(value);
+            });
+
+            it('should not announce an undefined initial value, like a plain eventer', () => {
+                expect(plain(undefined).all).toEqual([]);
+                expect(combined(undefined).all).toEqual([]);
+            });
+
+            it('should dispatch only the assigned value when an undefined initial value is set before the first cycle', () => {
+                expect(plain(undefined, context => context.value = 'v').all).toEqual(['v']);
+                expect(combined(undefined, context => context.value = 'v').all).toEqual(['v']);
+            });
+
+            it('should not announce a stale initial value replaced before the first cycle (R8-2)', () => {
+                expect(plain('init', context => context.value = 'fromParent').all).toEqual(['fromParent']);
+                expect(combined('init', context => context.value = 'fromParent').all).toEqual(['fromParent']);
+            });
+
+            it('should announce the initial value after the first cycle, not synchronously inside bind()', () => {
+                expect(plain('init').duringBind).toEqual([]);
+                expect(combined('init').duringBind).toEqual([]);
+            });
+
+            it('should dispatch a value cleared before the first cycle exactly once, like a plain eventer', () => {
+                expect(plain('init', context => context.value = undefined).all).toEqual([null]);
+                expect(combined('init', context => context.value = undefined).all).toEqual([null]);
+            });
+
+            it('should announce an initial object mutated in place with its current contents, like a plain eventer', () => {
+                expect(plain({ a: 1 }, context => context.value.a = 2).all).toEqual([{ a: 2 }]);
+                expect(combined({ a: 1 }, context => context.value.a = 2).all).toEqual([{ a: 2 }]);
+            });
+
+            // the two R8-2 residuals of the plain eventer carry over unchanged (same guard)
+            it('should share the change-and-revert residual of a plain eventer', () => {
+                const revert = (context: any) => { context.value = 'x'; context.value = 'init'; };
+
+                expect(plain('init', revert).all).toEqual(['x', 'init', 'init']);
+                expect(combined('init', revert).all).toEqual(['x', 'init', 'init']);
+            });
+
+            it('should share the deep-equal-replacement residual of a plain eventer (the initial reference is dispatched)', () => {
+                for (const run of [plain, combined]) {
+                    const initial = { a: 1 };
+                    const replacement = { a: 1 };
+                    const { all } = run(initial, context => context.value = replacement);
+
+                    expect(all).toHaveLength(1);
+                    expect(all[0]).toBe(initial);
+                }
+            });
+
+            it('should not announce the initial value when the first pass itself changes it', () => {
+                const binder = createBinder(['value'], new Map([['value', 'value-changed']]));
+                const root = document.createElement('div');
+                const exec = document.createElement('div');
+                exec.setAttribute(Constants.HANDLERS.EXEC_HANDLER_ATTRIBUTE_NAME, '#this.value = \'set by the first pass\'');
+                root.appendChild(exec);
+
+                const details: any[] = [];
+                root.addEventListener('value-changed', event => details.push((event as CustomEvent).detail));
+
+                binder.bind(root, { value: 'init' } as any, false, false);
+                jest.runAllTimers();
+
+                expect(details).toEqual(['set by the first pass']);
+
+                binder.dispose();
+            });
+        });
+
+        describe('after disposal', () => {
+            const kinds: Array<[string, string[], Map<string, string>]> = [
+                ['@Detector() + @Eventer()', ['value'], new Map([['value', 'value-changed']])],
+                ['@Detector() only', ['value'], new Map()],
+                ['@Eventer() only', [], new Map([['value', 'value-changed']])]
+            ];
+
+            // RootContextBinder.detectChanges() disposes a detached root, so the combined accessor's own
+            // detectChanges() call tears the binder down before it reaches the dispatch - which must not throw
+            it('should not throw on the first assignment after a root was detached, and should stop dispatching', () => {
+                const binder = new RootContextBinder(undefined, false, false, undefined,
+                                                     () => new Set(['value']), () => new Map([['value', 'value-changed']]));
+                const el = document.createElement('div');
+                document.body.appendChild(el);
+                const details: any[] = [];
+                el.addEventListener('value-changed', event => details.push((event as CustomEvent).detail));
+
+                const context: any = { value: 1 };
+                binder.bind(el, context);
+                jest.runAllTimers();
+                details.length = 0;
+
+                el.remove();
+
+                expect(() => { context.value = 2; }).not.toThrow();
+                expect(binder.isDisposed).toBe(true);
+                expect(() => { context.value = 3; }).not.toThrow();
+                expect(context.value).toBe(3);
+                expect(details).toEqual([]);
+            });
+
+            it.each(kinds)('%s: should store the value without throwing, detecting or dispatching after dispose()', (_label, detectors, eventers) => {
+                const binder = createBinder(detectors, eventers);
+                const el = document.createElement('div');
+                const listener = jest.fn();
+                el.addEventListener('value-changed', listener);
+
+                const context: any = { value: 1 };
+                binder.bind(el, context, false, false);
+                jest.runAllTimers();
+                listener.mockClear();
+
+                binder.dispose();
+
+                expect(() => { context.value = 2; }).not.toThrow();
+                expect(context.value).toBe(2);
+                jest.runAllTimers();
+                expect(listener).not.toHaveBeenCalled();
+                expect(errorSpy).not.toHaveBeenCalled();
+            });
+
+            it('should not announce the initial value when disposed before the first cycle', () => {
+                const binder = createBinder(['value'], new Map([['value', 'value-changed']]));
+                const el = document.createElement('div');
+                const listener = jest.fn();
+                el.addEventListener('value-changed', listener);
+
+                binder.bind(el, { value: 1 } as any, false, true);
+                binder.dispose();
+
+                expect(() => jest.runAllTimers()).not.toThrow();
+                expect(listener).not.toHaveBeenCalled();
+            });
+
+            it('should refuse to bind a disposed binder', () => {
+                const binder = createBinder(['value'], new Map([['value', 'value-changed']]));
+                binder.bind(document.createElement('div'), { value: 1 } as any, false, false);
+                binder.dispose();
+
+                const context: any = { value: 1 };
+                expect(binder.bind(document.createElement('div'), context, false, false)).toBe(false);
+                expect(errorSpy).toHaveBeenCalledWith(expect.anything(), expect.stringContaining('context is already disposed'));
+                expect(binder.context).toBeUndefined();
+                expect(Object.getOwnPropertyDescriptor(context, 'value')!.get).toBeUndefined();   // left undecorated
+            });
+        });
+
+        describe('with a self-triggering write from inside a pass (R10-1 cap)', () => {
+            const MAX_PASSES = 21;
+            const STEP_LIMIT = 500;
+
+            function buildLooping(): { binder: ContextBinder; context: any; events: () => number } {
+                const binder = createBinder(['counter'], new Map([['counter', 'counter-changed']]));
+                const root = document.createElement('div');
+                const exec = document.createElement('div');
+                exec.setAttribute(Constants.HANDLERS.EXEC_HANDLER_ATTRIBUTE_NAME, 'this.counter = this.counter + 1');
+                root.appendChild(exec);
+                document.body.appendChild(root);
+
+                let events = 0;
+                root.addEventListener('counter-changed', () => events++);
+
+                const context: any = { counter: 0 };
+                binder.bind(root, context, false, false);
+
+                let steps = 0;
+                while ((jest.getTimerCount() > 0) && (steps < STEP_LIMIT)) {
+                    jest.runOnlyPendingTimers();
+                    steps++;
+                }
+                expect(steps).toBeLessThan(STEP_LIMIT);
+
+                return { binder, context, events: () => events };
+            }
+
+            function disabledErrors(): number {
+                return errorSpy.mock.calls.filter(call => String(call[1]).startsWith('counter property value can\'t stabilize')).length;
+            }
+
+            it('should still trip the detector after the cap and log once', () => {
+                const { binder, context } = buildLooping();
+
+                expect(context.counter).toBe(MAX_PASSES);
+                expect(disabledErrors()).toBe(1);
+
+                binder.dispose();
+            });
+
+            // the cap is about change detection only: the event keeps flowing
+            it('should dispatch an event for every change, including the one that trips the cap', () => {
+                const { binder, context, events } = buildLooping();
+
+                // one event per increment; the initial 0 is not announced because the first pass already
+                // changed it (the "still the initial value" guard)
+                expect(events()).toBe(context.counter);
+
+                binder.dispose();
+            });
+
+            it('should keep dispatching events after the detector was disabled, without scheduling a pass', () => {
+                const { binder, context, events } = buildLooping();
+                const before = events();
+
+                context.counter = 1000;
+
+                expect(events()).toBe(before + 1);
+                expect(jest.getTimerCount()).toBe(0);
+                // (the error may be logged a second time here - the pre-existing R10-1 residual pinned below)
+
+                binder.dispose();
+            });
+        });
+
+        describe('through the real decorators and an nb-container', () => {
+            let unique = 0;
+
+            function bindHost(html: string, host: any): { binder: ContextBinder; root: HTMLElement } {
+                const root = document.createElement('div');
+                root.innerHTML = html;
+                document.body.appendChild(root);
+
+                const binder = new ContextBinder(null, null, undefined, false, false, undefined,
+                                                 (obj: object) => Environment.detectors.get(<ObjectConstructor>obj.constructor),
+                                                 (obj: object) => Environment.eventers.get(<ObjectConstructor>obj.constructor));
+                binder.bind(root, host, true, false);
+                jest.runAllTimers();
+
+                return { binder, root };
+            }
+
+            it('should re-render the child and notify the parent nb-event from one plain assignment', () => {
+                const name = `DetectorEventerChild${unique++}`;
+                let child: any;
+
+                class Child {
+                    @Detector()
+                    @Eventer()
+                    public value = 'a';
+
+                    constructor() {
+                        child = this;
+                    }
+                }
+
+                Environment.addContainer(name, Child as any, [], '<span data-out nb-value="this.value"></span>', undefined);
+
+                const host: any = { received: [] as any[] };
+                const { binder, root } = bindHost(`<div nb-container="@${name}" nb-event:value="this.received.push(data)"></div>
+                                                   <b data-received nb-value="this.received.join(',')"></b>`, host);
+
+                expect(root.querySelector('[data-out]')!.textContent).toBe('a');
+                expect(host.received).toEqual(['a']);      // the parent's nb-event receives the initial value
+                host.received.length = 0;
+
+                // no ChangeDetector involved: the assignment re-renders the child (detector) and reaches the
+                // parent's nb-event handler (eventer), whose execution re-renders the parent
+                child.value = 'b';
+                jest.runAllTimers();
+
+                expect(root.querySelector('[data-out]')!.textContent).toBe('b');
+                expect(host.received).toEqual(['b']);
+                expect(root.querySelector('[data-received]')!.textContent).toBe('b');
+                expect(errorSpy).not.toHaveBeenCalled();
+
+                binder.dispose();
+            });
+
+            it('should behave the same with the decorators in the other order and a custom event name', () => {
+                const name = `EventerDetectorChild${unique++}`;
+                let child: any;
+
+                class Child {
+                    @Eventer('child-ready')
+                    @Detector()
+                    public value = 1;
+
+                    constructor() {
+                        child = this;
+                    }
+                }
+
+                Environment.addContainer(name, Child as any, [], '<span data-out nb-value="this.value"></span>', undefined);
+
+                const host: any = { last: undefined };
+                const { binder, root } = bindHost(`<div nb-container="@${name}" nb-event:child-ready="this.last = data"></div>`, host);
+
+                child.value = 2;
+                jest.runAllTimers();
+
+                expect(root.querySelector('[data-out]')!.textContent).toBe('2');
+                expect(host.last).toBe(2);
+                expect(errorSpy).not.toHaveBeenCalled();
+
+                binder.dispose();
+            });
         });
     });
 

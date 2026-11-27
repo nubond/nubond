@@ -19,7 +19,7 @@ export class ContextBinder implements IBindableContextBinder {
     private readonly MAX_CHANGE_DETECTION_CYCLES = 10; 
 
     private readonly _getDetectors: (obj: object) => ReadonlySet<string> | undefined;
-    private readonly _getEventers: (obj: object) => ReadonlyMap<string, string> | undefined
+    private readonly _getEventers: (obj: object) => ReadonlyMap<string, string> | undefined;
 
     private readonly _onContainerAttachedCallBackEvent = new CallBackEvent<(context: IContext) => void>();
     private readonly _onContainerDetachedCallBackEvent = new CallBackEvent<(context: IContext) => void>();
@@ -216,95 +216,144 @@ export class ContextBinder implements IBindableContextBinder {
         }
     }
 
-    //TODO: implement @Detector() + @Eventer() support ?
     protected bindInternal(element: Element | ShadowRoot, context: IContext | IComponentContext, elementBindable: boolean, debounced: boolean): boolean {
         let result = false;
 
         if (Helpers.isUndefined(this._context)) {
             if (Helpers.isUndefined(this.rootNElement)) {
-                this.rootNElement = TreeBuilder.constructTree(this, element, elementBindable);
-                this._context = context;
+                if (!this.isDisposed) {
+                    this.rootNElement = TreeBuilder.constructTree(this, element, elementBindable);
+                    this._context = context;
 
-                const detectors = this._getDetectors(context);
-                if (!Helpers.isUndefined(detectors) && (detectors!.size > 0)) {
-                    this._detectorsValueContainer = new Map<string, any>();
-                    this._detectorsSelfTriggeringCounts = new Map<string, number>();
+                    const detectors = this._getDetectors(context);
+                    const rawEventers = this._getEventers(context);
 
-                    let detectorsChangeDetectionCycleUnSubscribes = new Map<string, () => void>();
+                    let eventers: ReadonlyMap<string, string> | undefined;
 
-                    this.getSetifyFromArrayOrSet(this._context, this._detectorsValueContainer!, detectors!, false, (propertyName: string, newValue: any) => {
-                        let count = this._detectorsSelfTriggeringCounts!.get(propertyName);
+                    if (!Helpers.isUndefined(detectors) && (detectors!.size > 0)) {
+                        this._detectorsValueContainer = new Map<string, any>();
+                        this._detectorsSelfTriggeringCounts = new Map<string, number>();
 
-                        if (Helpers.isUndefined(count)) {
-                            count = 0;
-                        }
+                        const detectorEventers = new Map<string, string>();
+                        let filteredEventers: Map<string, string> | undefined;
 
-                        if (count! < this.MAX_CHANGE_DETECTION_CYCLES) {
-                            if (this._changeDetectionInProgress && !detectorsChangeDetectionCycleUnSubscribes.has(propertyName)) {
-                                detectorsChangeDetectionCycleUnSubscribes.set(propertyName, this.onDetectChangesDone(() => {
-                                    detectorsChangeDetectionCycleUnSubscribes.get(propertyName)!();
-                                    detectorsChangeDetectionCycleUnSubscribes.delete(propertyName);
+                        let getSetifyFromArrayOrSetHandledCallBack: ((propertyName: string, newValue: any) => void) | undefined;
+                        const detectorsChangeDetectionCycleUnSubscribes = new Map<string, () => void>();
 
-                                    const changeDetectionCycleId = this._changeDetectionCycleId;
+                        if (!Helpers.isUndefined(rawEventers) && (rawEventers!.size > 0)) {
+                            filteredEventers = new Map<string, string>(rawEventers!);
 
-                                    const nextChangeDetectionCycleUnSubscribe = this.onDetectChangesDone(() => {
-                                        nextChangeDetectionCycleUnSubscribe();
+                            getSetifyFromArrayOrSetHandledCallBack = (propertyName: string, initialValue: any) => {
+                                const eventName = filteredEventers!.get(propertyName);
+                                if (!Helpers.isUndefined(eventName)) {
+                                    detectorEventers.set(propertyName, eventName!);
+                                    filteredEventers!.delete(propertyName);
 
-                                        this._detectorsSelfTriggeringCounts!.set(propertyName, ((changeDetectionCycleId + 1) === this._changeDetectionCycleId) &&
-                                                                                               !Helpers.equals(newValue, this._detectorsValueContainer!.get(propertyName))
-                                                                                                            ? count! + 1
-                                                                                                            : 0);
-                                    });
-                                }));
-                            }
+                                    if (!Helpers.isUndefined(initialValue)) {
+                                        const unSubscribe = this.onDetectChangesDone(() => {
+                                            unSubscribe();
 
-                            this.detectChanges();
+                                            if (!this.isDisposed && Helpers.equals(this._detectorsValueContainer!.get(propertyName), initialValue)) {
+                                                this.rootNElement!.nativeElement.dispatchEvent(new CustomEvent(eventName!, { detail: initialValue }));
+                                            }
+                                        });
+                                    }
+                                }
+                            };
                         } else {
-                            if (count! < this.MAX_CHANGE_DETECTION_CYCLES * this.MAX_CHANGE_DETECTION_CYCLES) { //multiply here works for flagging that this detector is disabled and error is placed
-                                this._detectorsSelfTriggeringCounts!.set(propertyName, this.MAX_CHANGE_DETECTION_CYCLES * this.MAX_CHANGE_DETECTION_CYCLES);
-                                Console.error(context, `${propertyName} property value can't stabilize in ${this.MAX_CHANGE_DETECTION_CYCLES} change detection cycles, detector is disabled.`);
-                            }
+                            filteredEventers = undefined;
                         }
-                    });
-                }
 
-                const eventers = this._getEventers(context);
-                if (!Helpers.isUndefined(eventers) && (eventers!.size > 0)) {
-                    this._eventersValueContainer = new Map<string, any>();
-                    this.getSetifyFromMap(this._context, this._eventersValueContainer!, eventers!, true, (eventName: string, propertyName: string, newValue: any) => {
-                        this.rootNElement!.nativeElement.dispatchEvent(new CustomEvent(eventName, Helpers.isUndefined(newValue) ? newValue : { detail: newValue }));
-                    });
-                }
+                        this.getSetifyFromArrayOrSet(this._context, this._detectorsValueContainer!, detectors!, false, (propertyName: string, newValue: any) => {
+                            if (!this.isDisposed) {
+                                let count = this._detectorsSelfTriggeringCounts!.get(propertyName);
 
-                //add event subscriptions
-                if (Helpers.isFunction(context.onContainerAttached)) {
-                    this.onContainerAttached(context.onContainerAttached!.bind(context));
-                }
+                                if (Helpers.isUndefined(count)) {
+                                    count = 0;
+                                }
 
-                if (Helpers.isFunction(context.onContainerDetached)) {
-                    this.onContainerDetached(context.onContainerDetached!.bind(context));
-                }
+                                if (count! < this.MAX_CHANGE_DETECTION_CYCLES) {
+                                    if (this._changeDetectionInProgress && !detectorsChangeDetectionCycleUnSubscribes.has(propertyName)) {
+                                        detectorsChangeDetectionCycleUnSubscribes.set(propertyName, this.onDetectChangesDone(() => {
+                                            detectorsChangeDetectionCycleUnSubscribes.get(propertyName)!();
+                                            detectorsChangeDetectionCycleUnSubscribes.delete(propertyName);
 
-                if (Helpers.isFunction(context.onInputsRefreshDone)) {
-                    this.onInputsRefreshDone(context.onInputsRefreshDone!.bind(context));
-                }
+                                            const changeDetectionCycleId = this._changeDetectionCycleId;
 
-                if (Helpers.isFunction(context.onDetectChangesDone)) {
-                    this.onDetectChangesDone(context.onDetectChangesDone!.bind(context));
-                }
+                                            const nextChangeDetectionCycleUnSubscribe = this.onDetectChangesDone(() => {
+                                                nextChangeDetectionCycleUnSubscribe();
 
-                if (Helpers.isFunction(context.onDispose)) {
-                    this.onDispose(context.onDispose!.bind(context));
-                }
+                                                this._detectorsSelfTriggeringCounts!.set(propertyName, ((changeDetectionCycleId + 1) === this._changeDetectionCycleId) &&
+                                                                                                    !Helpers.equals(newValue, this._detectorsValueContainer!.get(propertyName))
+                                                                                                                    ? count! + 1
+                                                                                                                    : 0);
+                                            });
+                                        }));
+                                    }
 
-                if (debounced) {
-                    this.detectChangesInternal();
+                                    this.detectChanges();
+                                } else {
+                                    if (count! < this.MAX_CHANGE_DETECTION_CYCLES * this.MAX_CHANGE_DETECTION_CYCLES) { //multiply here works for flagging that this detector is disabled and error is placed
+                                        this._detectorsSelfTriggeringCounts!.set(propertyName, this.MAX_CHANGE_DETECTION_CYCLES * this.MAX_CHANGE_DETECTION_CYCLES);
+                                        Console.error(context, `${propertyName} property value can't stabilize in ${this.MAX_CHANGE_DETECTION_CYCLES} change detection cycles, detector is disabled.`);
+                                    }
+                                }
+
+                                if (!this.isDisposed) {
+                                    const eventName = detectorEventers.get(propertyName);
+                                    if (Helpers.isNotEmptyString(eventName)) {
+                                        this.rootNElement!.nativeElement.dispatchEvent(new CustomEvent(eventName!, { detail: newValue }));
+                                    }
+                                }
+                            }
+                        }, getSetifyFromArrayOrSetHandledCallBack);
+
+                        eventers = filteredEventers;
+                    } else {
+                        eventers = rawEventers;
+                    }
+
+                    if (!Helpers.isUndefined(eventers) && (eventers!.size > 0)) {
+                        this._eventersValueContainer = new Map<string, any>();
+                        this.getSetifyFromMap(this._context, this._eventersValueContainer!, eventers!, true, (eventName: string, propertyName: string, newValue: any) => {
+                            if (!this.isDisposed) {
+                                this.rootNElement!.nativeElement.dispatchEvent(new CustomEvent(eventName, { detail: newValue }));
+                            }
+                        });
+                    }
+
+                    //add event subscriptions
+                    if (Helpers.isFunction(context.onContainerAttached)) {
+                        this.onContainerAttached(context.onContainerAttached!.bind(context));
+                    }
+
+                    if (Helpers.isFunction(context.onContainerDetached)) {
+                        this.onContainerDetached(context.onContainerDetached!.bind(context));
+                    }
+
+                    if (Helpers.isFunction(context.onInputsRefreshDone)) {
+                        this.onInputsRefreshDone(context.onInputsRefreshDone!.bind(context));
+                    }
+
+                    if (Helpers.isFunction(context.onDetectChangesDone)) {
+                        this.onDetectChangesDone(context.onDetectChangesDone!.bind(context));
+                    }
+
+                    if (Helpers.isFunction(context.onDispose)) {
+                        this.onDispose(context.onDispose!.bind(context));
+                    }
+
+                    if (debounced) {
+                        this.detectChangesInternal();
+                    } else {
+                        this.processChangeDetection();
+                        this.changeDetectionIsDone();
+                    }
+
+                    result = true;
                 } else {
-                    this.processChangeDetection();
-                    this.changeDetectionIsDone();
+                    Console.error(element, 'invalid operation: context is already disposed');
                 }
-
-                result = true;
             } else {
                 Console.error(element, 'invalid operation: context is already binded');
             }
@@ -362,7 +411,8 @@ export class ContextBinder implements IBindableContextBinder {
     }
 
     private getSetifyFromArrayOrSet(context: {[key: string]: any}, valueContainer: Map<string, any>, properties: Array<string> | Set<string> | ReadonlySet<string>, 
-                                    autoTrigger: boolean, action: (propertyName: string, newValue: any) => void): void {
+                                    autoTrigger: boolean, action: (propertyName: string, newValue: any) => void,
+                                    handled?: (propertyName: string, newValue: any) => void): void {
         for (const propertyName of properties) {
             try {
                 const descriptor = Object.getOwnPropertyDescriptor(context, propertyName);
@@ -406,6 +456,10 @@ export class ContextBinder implements IBindableContextBinder {
                         }
                     });
                 }
+
+                if (!Helpers.isUndefined(handled)) {
+                    handled!(propertyName, propertyValue);
+                }
             } catch(ex) {
                 Console.error(context, `invalid operation: property '${propertyName}' cannot be decorated. Only a simple configurable property can be decorated. Error: ${ex}.`);
             }
@@ -413,7 +467,8 @@ export class ContextBinder implements IBindableContextBinder {
     }
 
     private getSetifyFromMap(context: {[key: string]: any}, valueContainer: Map<string, any>, properties: Map<string, any> | ReadonlyMap<string, any>, 
-                             autoTrigger: boolean, action: (metaData: any, propertyName: string, newValue: any) => void): void {
+                             autoTrigger: boolean, action: (metaData: any, propertyName: string, newValue: any) => void,
+                             handled?: (metaData: any, propertyName: string, newValue: any) => void): void {
         for (const [propertyName, metaData] of properties) {
             try {
                 const descriptor = Object.getOwnPropertyDescriptor(context, propertyName);
@@ -456,6 +511,10 @@ export class ContextBinder implements IBindableContextBinder {
                             action(metaData, propertyName, propertyValue);
                         }
                     });
+                }
+
+                if (!Helpers.isUndefined(handled)) {
+                    handled!(metaData, propertyName, propertyValue);
                 }
             } catch(ex) {
                 Console.error(context, `invalid operation: property '${propertyName}' cannot be decorated. Only a simple configurable property can be decorated. Error: ${ex}.`);

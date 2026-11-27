@@ -46,6 +46,8 @@
 
 Both are implemented via `Object.defineProperty` and can only be applied to simple, configurable properties — properties with an existing getter/setter (or non-configurable ones) are rejected with a logged error.
 
+Both decorators can be combined on **one** property (in either order): a deep-unequal assignment then schedules a change-detection pass **and** dispatches the event, and a non-`undefined` initial value is announced once after the first cycle exactly as for a plain `@Eventer()`. The event keeps firing even after the detector was disabled for failing to stabilize.
+
 ### Pseudo-Decorators (Function-Based Registration)
 
 | Function | Purpose |
