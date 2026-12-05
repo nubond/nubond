@@ -483,7 +483,7 @@ describe('Classes handler', () => {
         it('should keep the first entry and log an error naming a duplicated class name', () => {
             const { el, handler } = createConditionHandler('{on: this.first; on: this.second}');
 
-            expect(errorSpy).toHaveBeenCalledWith(`${Constants.DISPLAY_NAME}: `, el, expect.stringContaining('duplicated class name (on) found'));
+            expect(errorSpy).toHaveBeenCalledWith(`${Constants.DISPLAY_NAME}: `, el, expect.stringContaining('duplicate class name (on) found'));
             expect([...(<Map<string, any>>handler.nExpression!.rawExpression).keys()]).toEqual(['on']);
 
             handler.bind(undefined, (expr: string | null | undefined) => expr === 'this.first');
@@ -495,7 +495,7 @@ describe('Classes handler', () => {
         it('should detect a duplicate after trimming whitespace around the class name', () => {
             const { el } = createConditionHandler('{ on : this.first; on: this.second }');
 
-            expect(errorSpy).toHaveBeenCalledWith(`${Constants.DISPLAY_NAME}: `, el, expect.stringContaining('duplicated class name (on) found'));
+            expect(errorSpy).toHaveBeenCalledWith(`${Constants.DISPLAY_NAME}: `, el, expect.stringContaining('duplicate class name (on) found'));
         });
 
         // Authored (static) classes are never mutated by nb-class (R8-5 follow-up): a conditional key
@@ -589,18 +589,18 @@ describe('Classes handler', () => {
             const el = createElementWithAttr('[   ]');
             const attrs = new Attributes(el, false);
             new Classes(el, attrs);
-            expect(errorSpy).toHaveBeenCalledWith(`${Constants.DISPLAY_NAME}: `, el, expect.stringContaining('has empty value'));
+            expect(errorSpy).toHaveBeenCalledWith(`${Constants.DISPLAY_NAME}: `, el, expect.stringContaining('has an empty value'));
         });
 
         it('should log an error for an empty/whitespace condition expression set', () => {
             // Helpers.split returns [] for a whitespace-only block (the old
-            // String.split(';') always yielded ['']), so the "empty conditions set" branch
+            // String.split(';') always yielded ['']), so the "empty condition set" branch
             // is now reachable — symmetric with the array form, where `[   ]` reports
-            // "has empty value". No bindings are produced.
+            // "has an empty value". No bindings are produced.
             const el = createElementWithAttr('{   }');
             const attrs = new Attributes(el, false);
             const handler = new Classes(el, attrs);
-            expect(errorSpy).toHaveBeenCalledWith(`${Constants.DISPLAY_NAME}: `, el, expect.stringContaining('has empty conditions set'));
+            expect(errorSpy).toHaveBeenCalledWith(`${Constants.DISPLAY_NAME}: `, el, expect.stringContaining('has an empty condition set'));
             const cond = handler.nExpression as { rawExpression: Map<string, unknown> };
             expect(cond.rawExpression.size).toBe(0);
         });

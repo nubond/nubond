@@ -53,7 +53,7 @@ describe('Detectors', () => {
     });
 
     // L-44: a property decorated twice used to be registered twice, so the binder's second pass
-    // found the accessor installed by the first and logged 'has getter or setter' once per instance.
+    // found the accessor installed by the first and logged 'has a getter, a setter' once per instance.
     it('should register a property added twice only once (L-44)', () => {
         class MyClass {}
         detectors.add(MyClass.prototype, 'a');

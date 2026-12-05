@@ -75,7 +75,7 @@ size. The comparison is correct (no re-delivery); pass arrays/plain objects, or 
 the collection is large.
 
 **`nb-in:x` and `nb-in-ref:x` on the same element collide** — they share one key space; the `nb-in`
-one wins and the other is rejected with `multiple handlers for one in (x) are not supported`.
+one wins and the other is rejected with `multiple handlers for one in (x) are not supported.`
 
 **`nb-in:*` on an element with no `nb-container` and no component tag is silently ignored** — only
 the container/component handler reads inputs, and the runtime logs nothing (the VS Code extension
@@ -124,7 +124,7 @@ still runs once over the now-hidden tree. (Requests made *while* hidden are reme
 reshow.)
 
 **An app root must be attached before it is bound.** `@AppRoot` on an element that is not connected
-to the document logs `Root element is not connected to DOM, application cannot be created.` and binds
+to the document logs `Root element is not connected to the DOM, application cannot be created.` and binds
 nothing; appending the element later does not revive it. A root that is detached *after* binding is
 disposed on its next detection request — out-of-band DOM surgery is the developer's responsibility.
 
@@ -139,7 +139,7 @@ with no cap. `Infinity` and `NaN` are treated as "nothing to repeat", but a larg
 (`1e9`) still freezes the tab — clamp numeric sources.
 
 **`nb-template` cycles are only caught when direct.** A template that references itself logs
-`Invalid template '<name>': html templates cannot reference themselves.` and renders empty (the
+`Invalid template '<name>': HTML templates cannot reference themselves.` and renders empty (the
 message itself under `showDebugInfo`). A cycle through another template (`a → b → a`) still overflows
 the stack at tree-build time with no diagnostic — on the app-root path that kills bootstrap. A
 container that includes itself instead grows the DOM one level per macrotask, unbounded.
@@ -279,8 +279,8 @@ entries. Prefer plain `go()` and browser navigation over long `goBack()` chains.
 
 **A default container is not checked up front.** `[NAME=DEFAULT]` is not validated when the router is
 created (containers may register later). If it is still unregistered when a rejected or prevented
-change has to roll back to it, the rollback logs `Router is not able roll-back to previous change,
-check route configuration`, and the rejected name stays in the slot until the next navigation applies
+change has to roll back to it, the rollback logs `Router is not able to roll back to the previous state,
+check route configuration.`, and the rejected name stays in the slot until the next navigation applies
 it.
 
 ## Events
@@ -338,8 +338,8 @@ The rule cuts the other way too: any single-line string starting with `/` is fet
 `ITemplateProvider`, or with `showDebugInfo` on, it still leaves the entity waiting forever.
 
 **Load-failure messages hide the cause.** An HTTP error status, a network failure or a rejected
-provider promise is logged as `Invalid <entity> '…': nor html template, nor html template url, nor
-html template provider has been found.` — the status text is lost. Check the Network tab. After three
+provider promise is logged as `Invalid <entity> '…': neither an HTML template, nor an HTML template URL,
+nor an HTML template provider has been found.` — the status text is lost. Check the Network tab. After three
 failed attempts an `nb-container` logs `Container with name '…' is unable to get HTML template.`
 
 ## Things that are *not* problems (verified clean)

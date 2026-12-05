@@ -114,7 +114,7 @@ class TemplateEntityWithNameMetaData extends BaseTemplateEntityMetaData {
                             try {
                                 el(true);
                             } catch (ex) {
-                                Console.error(el, `Aspect readyCallBack failed with exception: ${ex}`);
+                                Console.error(el, `Aspect readyCallBack failed with exception: ${ex}.`);
                             }
                         }
                     });
@@ -125,14 +125,14 @@ class TemplateEntityWithNameMetaData extends BaseTemplateEntityMetaData {
                         this.setStyleTemplate(template!);
                         triggerReadyCallBacks();
                     }, error => {
-                        let errorMessage = `Invalid aspect ${this.name}: `;
+                        let errorMessage = `Invalid aspect '${this.name}': `;
 
                         if (Helpers.isNotEmptyString(error)) {
                             errorMessage += `style response does not indicate success: ${error}.`;
                         } else if (error === null) {
                             errorMessage += 'provided style template data is not a string or this string is empty.';
                         } else {
-                            errorMessage += 'nor style template, nor style template url, nor style template provider has been found.';
+                            errorMessage += 'neither a style template, nor a style template URL, nor a style template provider has been found.';
                         }
 
                         Console.error(errorMessage);
@@ -183,7 +183,7 @@ export class Aspects extends TemplateEntity<TemplateEntityWithNameMetaData> {
             if (aspectMetaData!.isReady) {
                 return [aspectMetaData!.cssStyleSheet, aspectMetaData!.adoptedStyleNames];
             } else {
-                 Console.error(`Aspect '${name}' is not ready`);    
+                 Console.error(`Aspect '${name}' is not ready.`);    
             }
         }
     }
@@ -203,7 +203,7 @@ export class Aspects extends TemplateEntity<TemplateEntityWithNameMetaData> {
         const lowerCasedName = name.toLowerCase();
 
         if (this.has(lowerCasedName)) {
-            Console.error(`Aspect with '${name}' name already exists, aspect name should be case-insensitive unique.`);
+            Console.error(`Aspect with '${name}' name already exists, aspect name should be unique (case-insensitive).`);
             return;
         }
 

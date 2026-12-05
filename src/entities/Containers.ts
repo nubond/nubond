@@ -73,7 +73,7 @@ class TemplateEntityWithContextMetaData extends TemplateEntityMetaData {
                             try {
                                 el(true);
                             } catch (ex) {
-                                Console.error(el, `Container readyCallBack failed with exception: ${ex}`);
+                                Console.error(el, `Container readyCallBack failed with exception: ${ex}.`);
                             }
                         }
                     });
@@ -89,9 +89,9 @@ class TemplateEntityWithContextMetaData extends TemplateEntityMetaData {
                         if (Helpers.isNotEmptyString(error)) {
                             errorMessage += `response does not indicate success: ${error}.`;
                         } else if (error === null) {
-                            errorMessage += 'provided html template data is not a string or this string is empty.';
+                            errorMessage += 'provided HTML template data is not a string or this string is empty.';
                         } else {
-                            errorMessage += 'nor html template, nor html template url, nor html template provider has been found.';
+                            errorMessage += 'neither an HTML template, nor an HTML template URL, nor an HTML template provider has been found.';
                         }
 
                         Console.error(errorMessage);
@@ -110,7 +110,7 @@ class TemplateEntityWithContextMetaData extends TemplateEntityMetaData {
             }
         } else {
             result = false;
-            Console.error(`Unable to get container '${this.name}' html template in ${this.MAX_PREPARE_ATTEMPTS} attempts.`);
+            Console.error(`Unable to get container '${this.name}' HTML template in ${this.MAX_PREPARE_ATTEMPTS} attempts.`);
         }
 
         return result;
@@ -131,7 +131,7 @@ export class Containers extends TemplateEntity<TemplateEntityWithContextMetaData
                 return new TemplateEntityBinderData(containerMetaData!.binderCreator(parentContextBinder, parentNElement),
                                                     containerMetaData!.htmlTemplate!.content.cloneNode(true));
             } else {
-                Console.error(`Container '${name}' is not ready`);    
+                Console.error(`Container '${name}' is not ready.`);    
             }
         }
     }
@@ -144,7 +144,7 @@ export class Containers extends TemplateEntity<TemplateEntityWithContextMetaData
             if (containerMetaData!.isReady) {
                 return <IContext>this._injectables.resolve(containerMetaData!.context, ...contextDependantInjections);
             } else {
-                Console.error(`Container '${name}' is not ready`);    
+                Console.error(`Container '${name}' is not ready.`);    
             }
         }
     }
@@ -156,7 +156,7 @@ export class Containers extends TemplateEntity<TemplateEntityWithContextMetaData
         const lowerCasedName = name.toLowerCase();
 
         if (this.has(lowerCasedName)) {
-            Console.error(`Container with '${name}' name already exists, container name should be case-insensitive unique.`);
+            Console.error(`Container with '${name}' name already exists, container name should be unique (case-insensitive).`);
             return;
         }
 

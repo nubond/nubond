@@ -66,7 +66,7 @@ Both decorators can be combined on **one** property (in either order): a deep-un
 All binding attributes use the `nb-` prefix by default (or `data-nb-` in W3C compliance mode).
 
 - Handlers that take a name are recognized only with their separator: `nb-var:total` is a binding, while look-alikes such as `nb-index`, `nb-variant` or `nb-repeated` are not. Those, like any other unknown `nb-*` attribute, stay plain HTML attributes: they are kept as written, visible through `element.attributes`, and can be changed at runtime. `nb-repeat` is the only one valid without a name.
-- A name-taking handler written without its name (`nb-var="…"`, `nb-event="…"`, `nb-in="…"`, …) binds nothing and logs `incorrect binding found, <attribute> should have meta value, …`.
+- A name-taking handler written without its name (`nb-var="…"`, `nb-event="…"`, `nb-in="…"`, …) binds nothing and logs `incorrect binding found, <attribute> should have a meta value, …`.
 - The `nb-*-ready` markers the framework adds once a handler is set up are never exposed through `element.attributes`.
 
 ### Value & HTML Bindings
@@ -104,7 +104,7 @@ An `nb-style` value ending in `!important` is applied as a CSS priority (`style.
 
 - **Authored classes are never removed by `nb-class`.** Classes present in the markup when the element is bound stay in place in every form: a simple or array value moving away from `x` does not remove an authored `x`. In the conditional form a key that names an authored class is a template error — `class="highlight" nb-class="{highlight: this.on}"` logs `conditional class expression can't mutate static (highlight) class.` and that key is not bound. Leave a class out of the markup if a binding should be able to switch it off. (The imperative `element.classes.remove()` / `toggle()` can still remove it.)
 - **Array entries share classes.** When two entries yield the same class, it stays as long as at least one of them still yields it — including a one-time (`#`) entry, whose frozen class counts every cycle.
-- **Conditional keys must be unique.** A repeated class name (`{on: a; on: b}`, compared after trimming, case-sensitive) keeps the first entry and logs `duplicated class name (on) found.`.
+- **Conditional keys must be unique.** A repeated class name (`{on: a; on: b}`, compared after trimming, case-sensitive) keeps the first entry and logs `duplicate class name (on) found.`.
 - Array entries are separated by `;` — `[this.a, this.b]` is a **single** entry (the comma operator yields `this.b`).
 - **The simple form binds one value.** A result like `'foo bar'` renders both classes, but it is tracked as one token, so `element.classes.has('foo')` is `false` and the next value replaces `foo bar` as a whole. Use the array form (`[this.a; this.b]`) when the classes should be tracked individually.
 
@@ -122,7 +122,7 @@ Multiple attribute/property bindings can be applied to the same element:
 ```
 
 - `nb-prop` names are converted from kebab-case to camelCase: `nb-prop:read-only` → `readOnly`.
-- Guard rails: `nb-attr:class` / `nb-attr:style` and `nb-prop:className` / `nb-prop:classList` / `nb-prop:style` / `nb-prop:textContent` / `nb-prop:innerText` / `nb-prop:innerHTML` are rejected with an error pointing to the dedicated handler (`nb-class`, `nb-style`, `nb-value`, `nb-html`). `nb-prop:outerHTML` and `nb-prop:__proto__` are rejected outright (`outerHTML cannot be changed`, `__proto__ cannot be changed`).
+- Guard rails: `nb-attr:class` / `nb-attr:style` and `nb-prop:className` / `nb-prop:classList` / `nb-prop:style` / `nb-prop:textContent` / `nb-prop:innerText` / `nb-prop:innerHTML` are rejected with an error pointing to the dedicated handler (`nb-class`, `nb-style`, `nb-value`, `nb-html`). `nb-prop:outerHTML` and `nb-prop:__proto__` are rejected outright (`outerHTML cannot be changed.`, `__proto__ cannot be changed.`).
 
 ### Conditional Rendering
 
@@ -438,7 +438,7 @@ $GlobalShadowRootConfig({ mode: 'open', delegatesFocus: true });
 
 - **Captured at registration.** Each `@Component` reads the global value when its decorator runs and keeps it, so the call must happen before the component modules are evaluated. Imports are hoisted, so a call placed in `index.ts` *after* its imports — or next to `@AppRoot` — runs too late; put it in its own module imported first. A later call affects only components registered after it (no error is logged — there is no runtime guard as there is for `$Config`), and the last call wins.
 - **Replaced, not merged.** A per-component `shadowRootConfig` replaces the global one as a whole — e.g. a global `delegatesFocus: true` is not inherited by a component that sets only `{ mode: 'closed' }`.
-- **Stored as a clone** (`structuredClone`) — mutating the passed object afterwards has no effect; an uncloneable value logs `Can't setup shadowRootConfig` and keeps the previous setting. At attach time the fields are validated individually: `mode` other than `'open'`/`'closed'` falls back to `closed`, non-boolean `delegatesFocus`/`serializable` are ignored.
+- **Stored as a clone** (`structuredClone`) — mutating the passed object afterwards has no effect; an uncloneable value logs `Can't set up shadowRootConfig` and keeps the previous setting. At attach time the fields are validated individually: `mode` other than `'open'`/`'closed'` falls back to `closed`, non-boolean `delegatesFocus`/`serializable` are ignored.
 - **Migration:** a `shadowRootConfig` key left in a global config object is not applied. Passed to `@AppRoot`, the object then no longer matches the `IGlobalConfig` shape and is dropped **as a whole**, silently — the other settings in it (`showDebugInfo`, sanitizers, …) are lost too.
 
 ---
@@ -538,7 +538,7 @@ $Template('dynamic-template', { get: () => '<em>Dynamic</em>' });
 <div nb-template="@page-header"></div>
 ```
 
-Templates are looked up case-insensitively, once, when the `nb-template` element is built. A template must therefore be registered (its module imported) before the tree that uses it is built: one registered later is never picked up, and the element logs `invalid operation: template '<name>' not found` (by design: declare the dependency up front). Inline string templates are compiled into a `<template>` element at registration time; URL- and provider-based templates are fetched/resolved lazily on first use. When a URL or provider template fails to load, the `nb-template` element shows its fallback instead — its children without `nb-projection`, bound by the context that uses the template (or nothing, if it has none). Once the template has used up its `MAX_PREPARE_ATTEMPTS`, a newly built `nb-template` element for it logs `invalid operation: Template with name '<name>' is unable to get HTML template.` and keeps its original children, unbound.
+Templates are looked up case-insensitively, once, when the `nb-template` element is built. A template must therefore be registered (its module imported) before the tree that uses it is built: one registered later is never picked up, and the element logs `invalid operation: template '<name>' not found.` (by design: declare the dependency up front). Inline string templates are compiled into a `<template>` element at registration time; URL- and provider-based templates are fetched/resolved lazily on first use. When a URL or provider template fails to load, the `nb-template` element shows its fallback instead — its children without `nb-projection`, bound by the context that uses the template (or nothing, if it has none). Once the template has used up its `MAX_PREPARE_ATTEMPTS`, a newly built `nb-template` element for it logs `invalid operation: Template with name '<name>' is unable to get HTML template.` and keeps its original children, unbound.
 
 `nb-template` replaces the element's content, so it can't be combined with another content binding (`nb-value`, `nb-html`, `nb-switch`, `nb-container`, a component). Such an element logs `element can't have nb-<other> and nb-template bindings at the same time.`, and **neither** binding runs: the template is not injected, and the element keeps its authored children, unbound.
 
@@ -597,7 +597,7 @@ How it works: the host removes the marked children, and each slot receives its o
 **Projection rules:**
 - Slot names are plain strings matched verbatim between `nb-projection` and `nb-project-to` / `nb-project-instead` — the leading `@` is a convention, not the constant prefix, so write the same text on both sides.
 - Only **direct children** of the host element are projections. An `nb-projection` element nested inside a wrapper is not projected: the wrapper is fallback content (see the last rule). An `nb-projection` element that is not projected (outside any host, inside the fallback, or written by the receiving template itself) is an ordinary element bound by its own context.
-- Only one element may use the unnamed (default) slot per host; a second one logs `Projection without name can't be used when there are multiple projections.` and is ignored. Wrap several elements in one. A repeated *named* projection is ignored as well: the first one is kept and each later one logs `Projection with duplicated name found: <name>.` and is dropped.
+- Only one element may use the unnamed (default) slot per host; a second one logs `Projection without name can't be used when there are multiple projections.` and is ignored. Wrap several elements in one. A repeated *named* projection is ignored as well: the first one is kept and each later one logs `Projection with duplicate name found: <name>.` and is dropped.
 - A slot that receives no projection keeps its own markup, bound by the receiving context, so content inside an `nb-project-to` / `nb-project-instead` element is its fallback. The fallback of a slot that does receive a projection is never instantiated.
 - Projected nodes are cloned, so one projection fills every slot with that name, each with its own bound copy.
 - A slot may sit inside, or on, an `nb-repeat` of the receiving template: every row gets its own copy, bound by the parent with working handlers. Rows the repeat adds later are bound right away; a removed row disposes its copy (nested containers included).
@@ -804,7 +804,7 @@ export class App {
 - **`router.go()` is all-or-nothing.** If any value is rejected — a **container slot** (`[NAME]`) set to a name that is not a registered container, or a key that names no slot — the whole call is dropped: no slot changes, no callbacks fire, history is untouched. Each rejection is logged regardless of `showDebugInfo`: an unknown container with `Console.error`, an unknown key with `Console.warn`.
 - **Navigation from a state-change callback is queued.** `go()` / `goBack()` / `goForward()` / `goTo()` called from `onBeforeStateChange` or `onAfterStateChange` runs only after the current change has finished — after every `onAfterStateChange` subscriber got the current change — and `goBack()` / `goForward()` / `goTo()` work out their target at that point. If several are called, only the last one runs.
 - **URL input is lenient.** On startup and for hash links / typed URLs, a container slot naming an unknown container keeps its current value (logged), the other slots are applied, and the URL is rewritten to the canonical form.
-- A default container (`[NAME=DEFAULT]`) is not checked when the router is created, since containers may register later. If it is still unregistered when a rejected or prevented change has to roll back to it, the rollback fails and logs `Router is not able roll-back to previous change, check route configuration`; the rejected container name then stays in the slot and is applied by the next navigation.
+- A default container (`[NAME=DEFAULT]`) is not checked when the router is created, since containers may register later. If it is still unregistered when a rejected or prevented change has to roll back to it, the rollback fails and logs `Router is not able to roll back to the previous state, check route configuration.`; the rejected container name then stays in the slot and is applied by the next navigation.
 - When an earlier slot in the route template has no value, subsequent slot values are serialized as **query parameters** (`/?name=value`) instead of path segments. On startup, query parameters are matched to slot names case-insensitively.
 
 ### Custom Router
@@ -824,7 +824,7 @@ export class App {
 ```
 
 - **Recognition:** `@AppRoot` takes an object for a router when every `IRouter` member is present — own or inherited, so class instances with getters and methods on the prototype qualify — and each method member is a function.
-- **What it drives:** it is what `Environment.router` returns; `nb-container="%slot"` reads the slot from its `state` and re-renders from its `onAfterStateChange` callbacks; nb-event expressions get it as `router` while its `isConfigured` is `true`. A route slot bound to a router whose `isConfigured` is `false` logs `container is mapped to route, that is not configured.`
+- **What it drives:** it is what `Environment.router` returns; `nb-container="%slot"` reads the slot from its `state` and re-renders from its `onAfterStateChange` callbacks; nb-event expressions get it as `router` while its `isConfigured` is `true`. A route slot bound to a router whose `isConfigured` is `false` logs `container is mapped to a route, but the router is not configured.`
 - **Dependency injection:** it is registered under its **own class** — type the constructor parameter with that class (`router: MemoryRouter`). A `Router`-typed parameter is not resolved when a custom router is in place (by design).
 - **Behaviour is the router's own:** history, URL handling, guards and the "throws when not configured" rule above belong to the built-in `Router`; a custom router defines its own.
 
@@ -848,7 +848,7 @@ $AdoptedStyle('shared-theme', { get: () => fetch('/theme.css').then(r => r.text(
 export class ThemedComponent { }
 ```
 
-An adopted-style name that is not registered (a typo, or a `$AdoptedStyle` module that was never imported), or one whose fetch has failed `MAX_PREPARE_ATTEMPTS` (3) times, is skipped and logged once per host element: `unable to get <name> adoptedStyle for component.` (for aspects: `… for aspect with '<aspect>' name.`). The remaining styles are still adopted in declared order.
+An adopted-style name that is not registered (a typo, or a `$AdoptedStyle` module that was never imported), or one whose fetch has failed `MAX_PREPARE_ATTEMPTS` (3) times, is skipped and logged once per host element: `unable to get '<name>' adopted style for component.` (for aspects: `… for aspect with '<aspect>' name.`). The remaining styles are still adopted in declared order.
 
 ### Usage in Aspects
 

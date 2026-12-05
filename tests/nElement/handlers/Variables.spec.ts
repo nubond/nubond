@@ -163,7 +163,7 @@ describe('Variables handler', () => {
                 expect(consoleSpy).toHaveBeenCalledWith(
                     `${Constants.DISPLAY_NAME}: `,
                     el,
-                    expect.stringContaining("conflicting with case-insensitive transformer name")
+                    expect.stringContaining("conflicts with a transformer name (case-insensitive)")
                 );
                 expect(handler.nExpression!.has('mytransformer')).toBe(false);
             } finally {
@@ -194,7 +194,7 @@ describe('Variables handler', () => {
                 expect(consoleSpy).toHaveBeenCalledWith(
                     `${Constants.DISPLAY_NAME}: `,
                     el,
-                    expect.stringContaining("conflicting with case-insensitive transformer name")
+                    expect.stringContaining("conflicts with a transformer name (case-insensitive)")
                 );
                 // The conflicting variable must NOT be registered under either the kebab or the camel name
                 expect(handler.nExpression!.has('myFn')).toBe(false);

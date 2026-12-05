@@ -239,7 +239,7 @@ describe('Environment', () => {
 
             expect(console.error as jest.Mock).toHaveBeenCalledWith(
                 `${Constants.DISPLAY_NAME}: `,
-                expect.stringContaining(`Can't setup shadowRootConfig`),
+                expect.stringContaining(`Can't set up shadowRootConfig`),
             );
             expect(attachedShadowRootInit().mode).toBe('open');
         });
@@ -281,7 +281,7 @@ describe('Environment', () => {
         });
 
         // L-44: a double-decorated property used to be registered twice; the binder's second pass then found
-        // the accessor installed by the first and logged 'has getter or setter' once per instance.
+        // the accessor installed by the first and logged 'has a getter, a setter' once per instance.
         it('L-44: a property decorated twice is intercepted once and still triggers detection', () => {
             jest.useFakeTimers();
             try {
@@ -301,7 +301,7 @@ describe('Environment', () => {
 
                     expect(div.querySelector('span')!.textContent).toBe('1');
                     expect(console.error as jest.Mock).not.toHaveBeenCalledWith(
-                        `${Constants.DISPLAY_NAME}: `, context, expect.stringContaining('has getter or setter'));
+                        `${Constants.DISPLAY_NAME}: `, context, expect.stringContaining('has a getter, a setter'));
 
                     context.count = 2;
                     jest.runAllTimers();
@@ -603,7 +603,7 @@ describe('Environment', () => {
             expect(console.error as jest.Mock).toHaveBeenCalledWith(
                 `${Constants.DISPLAY_NAME}: `,
                 div,
-                expect.stringContaining('Root element is not connected to DOM'),
+                expect.stringContaining('Root element is not connected to the DOM'),
             );
         });
 
@@ -641,7 +641,7 @@ describe('Environment', () => {
             expect(console.error as jest.Mock).toHaveBeenCalledWith(
                 `${Constants.DISPLAY_NAME}: `,
                 expect.anything(),
-                expect.stringMatching(new RegExp(`Attempt to create multiple ${Constants.DISPLAY_NAME} applications binded to the same already bounded tree`)),
+                expect.stringMatching(new RegExp(`Attempt to create multiple ${Constants.DISPLAY_NAME} applications bound to the same tree detected`)),
             );
         });
 
@@ -661,7 +661,7 @@ describe('Environment', () => {
             expect(console.error as jest.Mock).toHaveBeenCalledWith(
                 `${Constants.DISPLAY_NAME}: `,
                 expect.anything(),
-                expect.stringMatching(new RegExp(`Attempt to create multiple ${Constants.DISPLAY_NAME} applications binded to the same already bounded tree`)),
+                expect.stringMatching(new RegExp(`Attempt to create multiple ${Constants.DISPLAY_NAME} applications bound to the same tree detected`)),
             );
         });
 
@@ -677,10 +677,10 @@ describe('Environment', () => {
             }).not.toThrow();
         });
 
-        describe('R5-2: a second app inside an already bounded tree', () => {
+        describe('R5-2: a second app inside an already bound tree', () => {
             const mapOf = () => (Environment as any)._elementsToContextsMapping as Map<Element, any>;
 
-            it('should refuse to bind a child of an already bounded element', () => {
+            it('should refuse to bind a child of an already bound element', () => {
                 (console.error as jest.Mock).mockClear();
                 const outer = document.createElement('div');
                 const inner = document.createElement('div');
@@ -698,7 +698,7 @@ describe('Environment', () => {
                 expect(console.error as jest.Mock).toHaveBeenCalledWith(
                     `${Constants.DISPLAY_NAME}: `,
                     outer,   // the guard reports the bounded ancestor it found, not the requested element
-                    expect.stringMatching(new RegExp(`Attempt to create multiple ${Constants.DISPLAY_NAME} applications binded to the same already bounded tree`)),
+                    expect.stringMatching(new RegExp(`Attempt to create multiple ${Constants.DISPLAY_NAME} applications bound to the same tree detected`)),
                 );
             });
 
@@ -735,7 +735,7 @@ describe('Environment', () => {
                 expect(mapOf().has(second)).toBe(true);
             });
 
-            it('known gap: binding an ANCESTOR of an already bounded element is still allowed', () => {
+            it('known gap: binding an ANCESTOR of an already bound element is still allowed', () => {
                 // The guard only walks upwards, so the reverse nesting order is not detected —
                 // both binders end up managing `inner`. See R5-2 in bugs.md.
                 const outer = document.createElement('div');
@@ -825,7 +825,7 @@ describe('Environment', () => {
                 div.querySelector('span'),
                 'handler',
                 expect.anything(),
-                expect.stringContaining('aspect failing-aspect context dispose failed with exception: Error: aspect-boom'),
+                expect.stringContaining("aspect 'failing-aspect' context disposal failed with exception: Error: aspect-boom"),
             );
         });
     });
@@ -916,7 +916,7 @@ describe('Environment', () => {
             }).not.toThrow();
             expect(console.error as jest.Mock).toHaveBeenCalledWith(
                 `${Constants.DISPLAY_NAME}: `,
-                expect.stringContaining("Can't change global config during runtime"),
+                expect.stringContaining("Can't change global config at runtime"),
             );
         });
     });

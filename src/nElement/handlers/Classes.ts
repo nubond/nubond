@@ -53,7 +53,7 @@ class ConditionExpressionData implements IClassesBindings<Map<string, IExpressio
                                 Console.error(nativeElement, `conditional class expression can't mutate static (${className}) class.`);
                             }
                         } else {
-                            Console.error(nativeElement, `duplicated class name (${className}) found.`);
+                            Console.error(nativeElement, `duplicate class name (${className}) found.`);
                         }
                     } else {
                         Console.error(nativeElement, `class name can't be empty.`);
@@ -63,7 +63,7 @@ class ConditionExpressionData implements IClassesBindings<Map<string, IExpressio
                 }
             }
         } else {
-            Console.error(nativeElement, `class condition expression (${rawExpression}) has empty conditions set.`);
+            Console.error(nativeElement, `class condition expression (${rawExpression}) has an empty condition set.`);
         }
     }
 
@@ -83,7 +83,7 @@ class ArrayExpressionData implements IClassesBindings<Array<ArrayExpressionDetai
             this.rawExpression = splittedExpressions.map(el => new ArrayExpressionDetails(ExpressionDetails.create(el)));
         } else {
             this.rawExpression = [];
-            Console.error(nativeElement, `class array expression (${rawExpression}) has empty value.`);
+            Console.error(nativeElement, `class array expression (${rawExpression}) has an empty value.`);
         }
     }
 

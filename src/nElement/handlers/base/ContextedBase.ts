@@ -128,16 +128,16 @@ export abstract class ContextedBase<T> extends InitializableBase implements IHan
                                                         new ContextInExpressionDetails(ExpressionDetails.create(value!), 
                                                                                         handlerName == Constants.HANDLERS.IN_REF_HANDLER_ATTRIBUTE_NAME));  
                                     } else {
-                                        Console.error(nativeElement, `multiple handlers for one in (${normalizedHandlerName}) are not supported`);
+                                        Console.error(nativeElement, `multiple handlers for one in (${normalizedHandlerName}) are not supported.`);
                                     }
                                 } else {
-                                    Console.error(nativeElement, `${handlerName} handler should not change system native ${normalizedHandlerName} property`);
+                                    Console.error(nativeElement, `${handlerName} handler should not change system native ${normalizedHandlerName} property.`);
                                 }
                             } else {
-                                Console.error(nativeElement, `${handlerName} handler can't be empty`);
+                                Console.error(nativeElement, `${handlerName} handler can't be empty.`);
                             }  
                         } else {
-                            Console.error(nativeElement, `${handlerName} name can't be empty`);
+                            Console.error(nativeElement, `${handlerName} name can't be empty.`);
                         }
                     }
                 }
@@ -241,7 +241,7 @@ export abstract class ContextedBase<T> extends InitializableBase implements IHan
                     try {
                         (<{[key: string]: any}>this.contextBinder!.context)[name] = this.contextInputValues!.get(name);
                     } catch(ex) {
-                        Console.error(this.nativeElement, `${name} input set error: ${ex}`);
+                        Console.error(this.nativeElement, `${name} input set error: ${ex}.`);
                     }
                 }
 
@@ -310,7 +310,7 @@ export abstract class ContextedBase<T> extends InitializableBase implements IHan
                 try {
                     oldValue = structuredClone(contextValue);
                 } catch(ex) {
-                    Console.warn(this.nativeElement, `${name} input initial value cannot be cloned, error: ${ex}`);
+                    Console.warn(this.nativeElement, `${name} input initial value cannot be cloned, error: ${ex}.`);
                 }
             } else {
                 oldValue = contextValue;
@@ -329,7 +329,7 @@ export abstract class ContextedBase<T> extends InitializableBase implements IHan
                     diffFound = !Helpers.equals(oldValue, newValue);//check for classes and objects that lose proper prototype structure due to structuredClone
                 } catch(ex) {//TODO: log exception only one time if each binding structuredClone fails?
                     diffFound = oldValue !== newValue; //no need to !Helpers.equals, just check with default value
-                    Console.error(this.nativeElement, `${name} input set error, object cannot be cloned, try to use nb-in-ref:name instead of nb-in:name, error: ${ex}`);
+                    Console.error(this.nativeElement, `${name} input set error, object cannot be cloned, try to use nb-in-ref:name instead of nb-in:name, error: ${ex}.`);
                 }
             } else {
                 newValue = value;

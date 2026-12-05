@@ -351,6 +351,6 @@ describe('an app driven by a custom router', () => {
 
         startApp('<div nb-container="%main"></div>');
 
-        expect(errorLogged('container is mapped to route, that is not configured')).toBe(true);
+        expect(errorLogged('container is mapped to a route, but the router is not configured')).toBe(true);
     });
 });

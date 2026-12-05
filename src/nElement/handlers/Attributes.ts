@@ -54,9 +54,9 @@ export class Attributes extends Base implements IHandler<Map<string, IExpression
                             
                             if (attributeName.length > 0) {
                                 if (attributeName == 'class') { 
-                                    Console.error(nativeElement, `classes should be changed via ${Constants.HANDLERS.CLASS_HANDLER_ATTRIBUTE_NAME}`);
+                                    Console.error(nativeElement, `classes should be changed via ${Constants.HANDLERS.CLASS_HANDLER_ATTRIBUTE_NAME}.`);
                                 } else if (attributeName == 'style') { 
-                                    Console.error(nativeElement, `styles should be changed via ${Constants.HANDLERS.STYLE_HANDLER_ATTRIBUTE_NAME}`);
+                                    Console.error(nativeElement, `styles should be changed via ${Constants.HANDLERS.STYLE_HANDLER_ATTRIBUTE_NAME}.`);
                                 } else if (Constants.HANDLERS.KNOWN_HANDLERS_SET.has(attributeName) ||
                                            Constants.HANDLERS.KNOWN_PREFIX_HANDLERS_WITH_OPTIONAL_META.has(attributeName) ||
                                            Constants.HANDLERS.KNOWN_PREFIX_HANDLERS_WITH_META_SEPARATOR.some(el => attributeName.startsWith(el)) || 
@@ -65,10 +65,10 @@ export class Attributes extends Base implements IHandler<Map<string, IExpression
                                            Constants.HANDLERS.KNOWN_HANDLER_PREFIX_EXTENSIONS_WITH_META_SEPARATOR.some(el => attributeName.startsWith(el)) ||
                                            Constants.HANDLERS.KNOWN_HANDLER_PREFIX_EXTENSIONS.some(el => attributeName == el) ||
                                            Constants.HANDLERS.KNOWN_HANDLER_EXTENSIONS_WITHOUT_VALUES.has(attributeName)) {
-                                    Console.error(nativeElement, `system (${attributeName}) attribute changes is not allowed`);
+                                    Console.error(nativeElement, `system (${attributeName}) attribute changes are not allowed.`);
                                 } else {
                                     if (attributeName.startsWith('on') && showDebugInfo) {
-                                        Console.warn(nativeElement, `${attributeName} looks like an HTML Event Attribute, event subscription should be done via ${Constants.HANDLERS.EVENT_HANDLER_ATTRIBUTE_PREFIX_NAME}`);
+                                        Console.warn(nativeElement, `${attributeName} looks like an HTML Event Attribute, event subscription should be done via ${Constants.HANDLERS.EVENT_HANDLER_ATTRIBUTE_PREFIX_NAME}.`);
                                     }
 
                                     this.hasNExpression = true;
@@ -80,11 +80,11 @@ export class Attributes extends Base implements IHandler<Map<string, IExpression
                                     if (!this.nExpression.has(attributeName)) {
                                         this.nExpression.set(attributeName, ExpressionDetails.create(attributeValue));
                                     } else {
-                                        Console.error(nativeElement, `multiple handlers for one attribute (${attributeName}) are not supported`);
+                                        Console.error(nativeElement, `multiple handlers for one attribute (${attributeName}) are not supported.`);
                                     }
                                 }
                             } else {
-                                Console.error(nativeElement, `attribute name can't be empty`);
+                                Console.error(nativeElement, `attribute name can't be empty.`);
                             }
                         } else {
                             if (Constants.HANDLERS.KNOWN_HANDLERS_SET.has(name) || 
@@ -96,11 +96,11 @@ export class Attributes extends Base implements IHandler<Map<string, IExpression
                                 if (!systemAttributes.has(name)) {
                                     systemAttributes.set(name, attributeValue);
                                 } else {
-                                    Console.error(nativeElement, `multiple ${name} found`);
+                                    Console.error(nativeElement, `multiple ${name} found.`);
                                 }
                             } else if (Constants.HANDLERS.KNOWN_PREFIX_HANDLERS.some(el => name == el) || 
                                        Constants.HANDLERS.KNOWN_HANDLER_PREFIX_EXTENSIONS.some(el => name == el)) {
-                                Console.error(nativeElement, `incorrect binding found, ${name} should have meta value, like: nb-in:input-name="", nb-in-ref:ref-input-name="", nb-var:variable-name="", nb-event:event-name="", nb-prop:property-name="", nb-attr:attribute-name=""`);
+                                Console.error(nativeElement, `incorrect binding found, ${name} should have a meta value, like: nb-in:input-name="", nb-in-ref:ref-input-name="", nb-var:variable-name="", nb-event:event-name="", nb-prop:property-name="", nb-attr:attribute-name="".`);
                             } else {
                                 this._previousAttributes.set(name, value); //custom user nb-* attribute with value
                             }
@@ -116,7 +116,7 @@ export class Attributes extends Base implements IHandler<Map<string, IExpression
                                    Constants.HANDLERS.KNOWN_PREFIX_HANDLERS_WITH_META_SEPARATOR.some(el => name.startsWith(el)) ||
                                    Constants.HANDLERS.KNOWN_HANDLER_EXTENSIONS.has(name) || 
                                    Constants.HANDLERS.KNOWN_HANDLER_PREFIX_EXTENSIONS_WITH_META_SEPARATOR.some(el => name.startsWith(el))) {
-                            Console.error(nativeElement, `incorrect binding found, ${name} attributes should have value.`);
+                            Console.error(nativeElement, `incorrect binding found, ${name} attributes should have a value.`);
                         } else {
                             this._previousAttributes.set(name, value); //custom user nb-* attribute without value
                         }
@@ -301,7 +301,7 @@ export class Attributes extends Base implements IHandler<Map<string, IExpression
 
     public remove(attributeName: string): void {
         if (!Helpers.isUndefined(this._systemAttributes) && this._systemAttributes!.has(attributeName)) {
-            throw new Error(`${Constants.DISPLAY_NAME}: system (${attributeName}) attribute removal during runtime are not allowed.`);
+            throw new Error(`${Constants.DISPLAY_NAME}: system (${attributeName}) attribute removal during runtime is not allowed.`);
         }
 
         if (this.has(attributeName)) {

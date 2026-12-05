@@ -129,7 +129,7 @@ export class Environment {
         }
 
         if (!element.isConnected) {
-            Console.error(element, `Root element is not connected to DOM, application cannot be created.`);
+            Console.error(element, `Root element is not connected to the DOM, application cannot be created.`);
             return;
         }
 
@@ -137,7 +137,7 @@ export class Environment {
         do
         {
             if (this._elementsToContextsMapping.has(treeElement)) {
-                Console.error(treeElement, `Attempt to create multiple ${Constants.DISPLAY_NAME} applications binded to the same already bounded tree found, application cannot be created.`);
+                Console.error(treeElement, `Attempt to create multiple ${Constants.DISPLAY_NAME} applications bound to the same tree detected, application cannot be created.`);
                 return;
             } else {
                 treeElement = treeElement.parentElement;
@@ -176,7 +176,7 @@ export class Environment {
                                htmlTemplateOrPathOrProvider: string | ITemplateProvider,
                                contextConfig: IContextConfig | undefined): void {
         if (!Helpers.isNotEmptyString(name) && (context.name.length <= this.MIN_CLASS_NAME_LENGTH)) {
-            Console.warn(`Container has no explicit name, but class name (${context.name}) looks like a minified class name.\nClass name minification may disrupt the dependency resolution, configure your minifier to do not minify class names`);
+            Console.warn(`Container has no explicit name, but class name (${context.name}) looks like a minified class name.\nClass name minification may disrupt the dependency resolution, configure your minifier not to minify class names.`);
         }
 
         this._containers.add(Helpers.isNotEmptyString(name) ? name! : context.name,
@@ -203,7 +203,7 @@ export class Environment {
                                adoptedStyleNames: Array<string> | undefined,
                                contextConfig: IComponentContextConfig | undefined): void {
         if (!Helpers.isNotEmptyString(name) && (context.name.length <= this.MIN_CLASS_NAME_LENGTH)) {
-            Console.warn(`Component has no explicit name, but class name (${context.name}) looks like a minified class name.\nClass name minification may disrupt the dependency resolution, configure your minifier to do not minify class names`);
+            Console.warn(`Component has no explicit name, but class name (${context.name}) looks like a minified class name.\nClass name minification may disrupt the dependency resolution, configure your minifier not to minify class names.`);
         }
 
         this._components.add(Helpers.isNotEmptyString(name)
@@ -240,7 +240,7 @@ export class Environment {
                             styleTemplateOrPathOrProvider: string | ITemplateProvider | undefined, adoptedStyleNames: Array<string> | undefined,
                             styleSanitizer: ((style: string) => string) | undefined): void {
         if (!Helpers.isNotEmptyString(name) && (context.name.length <= this.MIN_CLASS_NAME_LENGTH)) {
-            Console.warn(`Aspect has no explicit name, but class name (${context.name}) looks like a minified class name.\nClass name minification may disrupt the dependency resolution, configure your minifier to do not minify class names`);
+            Console.warn(`Aspect has no explicit name, but class name (${context.name}) looks like a minified class name.\nClass name minification may disrupt the dependency resolution, configure your minifier not to minify class names.`);
         }
 
         this._aspects.add(Helpers.isNotEmptyString(name)
@@ -259,7 +259,7 @@ export class Environment {
 
     public static addTransformer(name: string | undefined, context: ITransformerContextConstructor, dependencies: Array<IInjectableConstructor>): void {
         if (!Helpers.isNotEmptyString(name) && (context.name.length <= this.MIN_CLASS_NAME_LENGTH)) {
-            Console.warn(`Transformer has no explicit name, but class name (${context.name}) looks like a minified class name.\nClass name minification may disrupt the dependency resolution, configure your minifier to do not minify class names`);
+            Console.warn(`Transformer has no explicit name, but class name (${context.name}) looks like a minified class name.\nClass name minification may disrupt the dependency resolution, configure your minifier not to minify class names.`);
         }
 
         this._transformers.add(Helpers.toCamelCase(Helpers.isNotEmptyString(name) ? name! : context.name), context, dependencies);
@@ -268,7 +268,7 @@ export class Environment {
     public static registerInjectable(injectable: IInjectableConstructor, dependencies: Array<IInjectableConstructor>,
                                      singleton: boolean): void {
         if (injectable.name.length <= this.MIN_CLASS_NAME_LENGTH) {
-            Console.warn(`Injectable class name (${injectable.name}) looks like a minified class name.\nClass name minification may disrupt the dependency resolution, configure your minifier to do not minify class names`);
+            Console.warn(`Injectable class name (${injectable.name}) looks like a minified class name.\nClass name minification may disrupt the dependency resolution, configure your minifier not to minify class names.`);
         }
 
         this._injectables.register(injectable, dependencies, singleton);
@@ -318,14 +318,14 @@ export class Environment {
             this._injectables.add(this._router);
         } else {
             if (Helpers.isNotEmptyString(routerConfigOrRouter) || Helpers.isObject(routerConfigOrRouter)) {
-                Console.error('Router is already initialized, configuration cannot be changed in runtime.');
+                Console.error('Router is already initialized, configuration cannot be changed at runtime.');
             }
         }
     }
 
     public static config(config: IGlobalConfig): void {
         if (this._elementsToContextsMapping.size > 0) {
-            Console.error(`Can't change global config during runtime. Consider apply configuration before app initialization.`);
+            Console.error(`Can't change global config at runtime. Consider applying configuration before app initialization.`);
             return;
         }
 
@@ -356,7 +356,7 @@ export class Environment {
         try {
             this._shadowRootConfig = structuredClone(shadowRootConfig);
         } catch(ex) {
-            Console.error(`Can't setup shadowRootConfig, error: ${ex}`);
+            Console.error(`Can't set up shadowRootConfig, error: ${ex}.`);
         }
     }
 }

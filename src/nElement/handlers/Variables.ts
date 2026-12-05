@@ -45,7 +45,7 @@ export class Variables extends Base implements IHandler<Map<string, IExpressionD
                             Console.error(nativeElement, `value with '${contextValueName}' name cannot be created, this name is reserved.`);
                             continue;
                         } else if (Environment.transformers.has(lowerCaseContextValueName)) {
-                            Console.error(nativeElement,`value with '${contextValueName}' name cannot be created, it is conflicting with case-insensitive transformer name.`);
+                            Console.error(nativeElement,`value with '${contextValueName}' name cannot be created, it conflicts with a transformer name (case-insensitive).`);
                             continue;
                         } else if (!Helpers.isValidIdentifier(contextValueName)) {
                             Console.error(nativeElement,`value with '${contextValueName}' name cannot be created, '${contextValueName}' is not a valid identifier.`);
@@ -56,13 +56,13 @@ export class Variables extends Base implements IHandler<Map<string, IExpressionD
                             this._data!.set(contextValueName, undefined);
                             this.nExpression.set(contextValueName, ExpressionDetails.create(value!));
                         } else {
-                            Console.error(nativeElement, `multiple handlers for one variable (${contextValueName}) are not supported`);
+                            Console.error(nativeElement, `multiple handlers for one variable (${contextValueName}) are not supported.`);
                         }
                     } else {
-                        Console.error(nativeElement, `value handler can't be empty`);
+                        Console.error(nativeElement, `value handler can't be empty.`);
                     }
                 } else {
-                    Console.error(nativeElement, `value name can't be empty`);
+                    Console.error(nativeElement, `value name can't be empty.`);
                 }
             }
         } else {

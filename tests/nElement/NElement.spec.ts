@@ -1723,7 +1723,7 @@ describe('NElement lifecycle via ContextBinder', () => {
             expect(errorSpy).toHaveBeenCalledWith(
                 `${Constants.DISPLAY_NAME}: `,
                 el.querySelector('span'),
-                expect.stringContaining('must have direct')
+                expect.stringContaining('must have a direct')
             );
             expect(caseNElement._visibleParentHandlers).toBeUndefined();
             expect(el.querySelector('span')!.classList.contains('nb-hidden')).toBe(false);
@@ -1744,7 +1744,7 @@ describe('NElement lifecycle via ContextBinder', () => {
                 const el = bindWithDebugInfo(`<p nb-html="'<b>x</b>'">authored</p>`);
 
                 expect(warnSpy).toHaveBeenCalledWith(`${Constants.DISPLAY_NAME}: `, el.querySelector('p'),
-                                                     "element original children will be replaced by 'nb-html'");
+                                                     "element's original children will be replaced by 'nb-html'.");
             });
 
             it('should name nb-value when nb-value replaces authored children', () => {
@@ -1752,7 +1752,7 @@ describe('NElement lifecycle via ContextBinder', () => {
                 const el = bindWithDebugInfo(`<p nb-value="'x'"><i>authored</i></p>`);
 
                 expect(warnSpy).toHaveBeenCalledWith(`${Constants.DISPLAY_NAME}: `, el.querySelector('p'),
-                                                     "element original children will be replaced by 'nb-value'");
+                                                     "element's original children will be replaced by 'nb-value'.");
             });
         });
 
@@ -1762,9 +1762,9 @@ describe('NElement lifecycle via ContextBinder', () => {
             const { el } = createBoundElement(`<div nb-if="true"><span nb-case="'a'">A</span><b nb-default>B</b></div>`, {});
 
             expect(errorSpy).toHaveBeenCalledWith(`${Constants.DISPLAY_NAME}: `, el.querySelector('span'),
-                `invalid operation: nb-case must have direct nb-switch ${Constants.DISPLAY_NAME} parent`);
+                `invalid operation: nb-case must have a direct nb-switch ${Constants.DISPLAY_NAME} parent.`);
             expect(errorSpy).toHaveBeenCalledWith(`${Constants.DISPLAY_NAME}: `, el.querySelector('b'),
-                `invalid operation: nb-default must have direct nb-switch ${Constants.DISPLAY_NAME} parent`);
+                `invalid operation: nb-default must have a direct nb-switch ${Constants.DISPLAY_NAME} parent.`);
         });
 
         describe('ready markers are written without an Attributes commit', () => {

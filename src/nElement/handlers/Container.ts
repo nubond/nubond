@@ -83,7 +83,7 @@ export class Container extends ContextedBase<TemplateEntityContextData> {
                         this.parentContextBinder!.detectChanges();
                     });
                 } else {
-                    Console.error(nativeElement, 'container is mapped to route, that is not configured.');
+                    Console.error(nativeElement, 'container is mapped to a route, but the router is not configured.');
                 }
             }
 
@@ -135,7 +135,7 @@ export class Container extends ContextedBase<TemplateEntityContextData> {
                             }
                         } else {
                             this._previousContextName = this._currentContextName;
-                            Console.error(this.nativeElement, `invalid operation: Container '${this._currentContextName}' meta data is not found or container is not ready.`);
+                            Console.error(this.nativeElement, `invalid operation: Container '${this._currentContextName}' metadata is not found or the container is not ready.`);
                         }
                     } else {
                         if (Environment.containers.tryPrepare(this._currentContextName, () => {

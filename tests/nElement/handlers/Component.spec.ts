@@ -119,11 +119,16 @@ describe('Component handler', () => {
         });
 
         it('should dispose when tryPrepare returns false', () => {
+            const consoleSpy = jest.spyOn(console, 'error').mockImplementation();
             mockComponentsEnv({ has: true, isReady: false, tryPrepareResult: false });
             const { handler } = createComponentHandler('my-widget');
 
             // Should not throw — disposeInternal(true) is called
             handler.commit();
+
+            expect(consoleSpy).toHaveBeenCalledWith(`${Constants.DISPLAY_NAME}: `, expect.anything(),
+                "invalid operation: Component 'MY-WIDGET' metadata is not found.");
+            consoleSpy.mockRestore();
         });
 
         it('should dispose and recreate when component name changes after first commit', () => {

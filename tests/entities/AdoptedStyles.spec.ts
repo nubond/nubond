@@ -257,7 +257,7 @@ describe('AdoptedStyles', () => {
             adoptedStyles.tryPrepare('no-src-css', cb);
             jest.runAllTimers();
 
-            expect(console.error).toHaveBeenCalledWith(`${Constants.DISPLAY_NAME}: `, expect.stringContaining('nor style template'));
+            expect(console.error).toHaveBeenCalledWith(`${Constants.DISPLAY_NAME}: `, expect.stringContaining('neither a style template'));
             expect(adoptedStyles.isReady('no-src-css')).toBe(false);
             expect(cb).toHaveBeenCalledWith(true);
         });
@@ -417,7 +417,7 @@ describe('AdoptedStyles', () => {
             jest.runAllTimers();
 
             expect(console.error).toHaveBeenCalledWith(`${Constants.DISPLAY_NAME}: `,
-                "fetchData errorCallBack failed for template '/l52.css' with exception: Error: sanitize-boom");
+                "fetchData errorCallBack failed for template '/l52.css' with exception: Error: sanitize-boom.");
             expect(cb).toHaveBeenCalledWith(true);
             expect(adoptedStyles.isReady('l52')).toBe(false);
 

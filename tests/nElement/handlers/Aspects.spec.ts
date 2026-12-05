@@ -481,7 +481,7 @@ describe('Aspects handler', () => {
                 const second = { data: undefined, onDispose: jest.fn() };
                 const handler = createHandler({ 'aspect-a': first, 'aspect-b': second });
 
-                expect(() => handler.dispose()).toThrow(/one or more aspect context dispose failed: aspect aspect-a context dispose failed with exception: Error: boom-a/);
+                expect(() => handler.dispose()).toThrow(/one or more aspect context disposals failed: aspect 'aspect-a' context disposal failed with exception: Error: boom-a/);
                 expect(first.onDispose).toHaveBeenCalledTimes(1);
                 expect(second.onDispose).toHaveBeenCalledTimes(1);
             });
@@ -692,6 +692,7 @@ describe('Aspects handler', () => {
             // tryPrepare returns false for an unregistered name and never calls back, so the
             // completion gate has to be re-evaluated from that fallback too - otherwise the
             // sheets already collected are never pushed.
+            const consoleSpy = jest.spyOn(Console, 'error').mockImplementation(() => {});
             const sheetA = new CSSStyleSheet();
 
             mockAspectsEnv({ has: true, instantiateReturn: [{ data: undefined }, true], getStylesReturn: [undefined, ['a', 'missing']] });
@@ -706,9 +707,12 @@ describe('Aspects handler', () => {
             handler.dispose();
 
             expect(document.adoptedStyleSheets).not.toContain(sheetA);
+            expect(consoleSpy).toHaveBeenCalledWith(expect.any(HTMLElement), "unable to get 'missing' adopted style for aspect with 'fancy' name.");
+            consoleSpy.mockRestore();
         });
 
         it('should adopt an async style declared before an unregistered one once it lands', () => {
+            const consoleSpy = jest.spyOn(Console, 'error').mockImplementation(() => {});
             const sheetA = new CSSStyleSheet();
 
             mockAspectsEnv({ has: true, instantiateReturn: [{ data: undefined }, true], getStylesReturn: [undefined, ['a', 'missing']] });
@@ -721,6 +725,8 @@ describe('Aspects handler', () => {
 
             expect(document.adoptedStyleSheets).toContain(sheetA);
             expect((handler as any)._adoptedCssStyleSheet.filter((el: any) => el === sheetA).length).toBe(1);
+            expect(consoleSpy).toHaveBeenCalledWith(expect.any(HTMLElement), "unable to get 'missing' adopted style for aspect with 'fancy' name.");
+            consoleSpy.mockRestore();
         });
 
         // L-40: an unregistered (or never-fetchable) adopted-style name used to be skipped without a word
@@ -729,7 +735,7 @@ describe('Aspects handler', () => {
             beforeEach(() => { consoleSpy = jest.spyOn(Console, 'error').mockImplementation(() => {}); });
             afterEach(() => { consoleSpy.mockRestore(); });
 
-            const adoptedStyleErrors = () => consoleSpy.mock.calls.filter(call => String(call[call.length - 1]).includes('adoptedStyle'));
+            const adoptedStyleErrors = () => consoleSpy.mock.calls.filter(call => String(call[call.length - 1]).includes('adopted style'));
 
             it('should log one error naming the missing style and the aspect', () => {
                 const sheetA = new CSSStyleSheet();
@@ -739,7 +745,7 @@ describe('Aspects handler', () => {
                 buildHandler();
 
                 expect(adoptedStyleErrors()).toEqual([
-                    [expect.any(HTMLElement), `unable to get missing adoptedStyle for aspect with 'fancy' name.`]
+                    [expect.any(HTMLElement), `unable to get 'missing' adopted style for aspect with 'fancy' name.`]
                 ]);
                 expect(document.adoptedStyleSheets).toContain(sheetA);
             });
@@ -756,11 +762,17 @@ describe('Aspects handler', () => {
         });
 
         it('should adopt nothing and not throw when every name is unregistered', () => {
+            const consoleSpy = jest.spyOn(Console, 'error').mockImplementation(() => {});
             mockAspectsEnv({ has: true, instantiateReturn: [{ data: undefined }, true], getStylesReturn: [undefined, ['m1', 'm2']] });
             mockPerNameAdoptedStyles(new Map(), [], ['m1', 'm2']);
 
             expect(() => buildHandler()).not.toThrow();
             expect(document.adoptedStyleSheets.length).toBe(0);
+            expect(consoleSpy.mock.calls).toEqual([
+                [expect.any(HTMLElement), "unable to get 'm1' adopted style for aspect with 'fancy' name."],
+                [expect.any(HTMLElement), "unable to get 'm2' adopted style for aspect with 'fancy' name."]
+            ]);
+            consoleSpy.mockRestore();
         });
 
         it('should adopt once and still release on dispose when two names resolve to one sheet', () => {

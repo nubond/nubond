@@ -66,7 +66,7 @@ export class Case extends Base implements IHandler<IExpressionDetails>, IDisposa
             } else {
                 this.hasNExpression = false;
 
-                Console.error(nativeElement, `invalid operation: ${Constants.HANDLERS.SWITCH_CASE_HANDLER_ATTRIBUTE_NAME} must have direct ${Constants.HANDLERS.SWITCH_HANDLER_ATTRIBUTE_NAME} ${Constants.DISPLAY_NAME} parent`);
+                Console.error(nativeElement, `invalid operation: ${Constants.HANDLERS.SWITCH_CASE_HANDLER_ATTRIBUTE_NAME} must have a direct ${Constants.HANDLERS.SWITCH_HANDLER_ATTRIBUTE_NAME} ${Constants.DISPLAY_NAME} parent.`);
             }
         } else {
             this.hasNExpression = false;

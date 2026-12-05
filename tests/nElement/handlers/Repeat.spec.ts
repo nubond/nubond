@@ -443,7 +443,7 @@ describe('Repeat handler', () => {
                 expect(consoleWarnSpy).toHaveBeenCalledWith(
                     `${Constants.DISPLAY_NAME}: `,
                     el,
-                    expect.stringContaining('Low performance for repeat expression'),
+                    expect.stringContaining('Low performance is expected for this repeat expression'),
                     { a: 1, b: 2 }
                 );
             } finally {
@@ -716,7 +716,7 @@ describe('Repeat handler', () => {
                 expect(consoleSpy).toHaveBeenCalledWith(
                     `${Constants.DISPLAY_NAME}: `,
                     el,
-                    expect.stringContaining("conflicting with rowItem transformer")
+                    expect.stringContaining("conflicts with the 'rowItem' transformer")
                 );
             } finally {
                 transformerNames.pop();

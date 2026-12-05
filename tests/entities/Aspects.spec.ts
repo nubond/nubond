@@ -471,7 +471,7 @@ describe('Aspects', () => {
             jest.runAllTimers();
 
             expect(console.error).toHaveBeenCalledWith(`${Constants.DISPLAY_NAME}: `,
-                "fetchData errorCallBack failed for template '/l52.css' with exception: Error: sanitize-boom");
+                "fetchData errorCallBack failed for template '/l52.css' with exception: Error: sanitize-boom.");
             expect(cb).toHaveBeenCalledWith(true);
             expect(aspects.isReady('l52')).toBe(false);
 

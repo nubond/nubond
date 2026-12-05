@@ -690,7 +690,7 @@ describe('AppRoot decorator with a custom router', () => {
         expect(() => {
             @AppRoot('#root', '/[page=home]', createLiteralRouter())
             class TemplateThenRouterApp {}
-        }).toThrow(/multiple custom routers or route templates and custom router found/);
+        }).toThrow(/multiple custom routers, or both a route template and a custom router, found/);
     });
 
     it('should throw when a route template follows a custom router', () => {
@@ -776,7 +776,7 @@ describe('AppRoot decorator', () => {
             class MultiSelectorApp {
                 constructor() {}
             }
-        }).toThrow(/multiple app root element/);
+        }).toThrow(/multiple app root elements or element selectors found/);
     });
 
     it('should throw on multiple global configs', () => {
@@ -842,7 +842,7 @@ describe('AppRoot decorator', () => {
             class DupElApp {
                 constructor() {}
             }
-        }).toThrow(/multiple app root element/);
+        }).toThrow(/multiple app root elements or element selectors found/);
     });
 
     it('should throw on multiple context configs', () => {

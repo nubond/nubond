@@ -22,7 +22,7 @@ export abstract class BaseTemplateEntityMetaData {
             try {
                 errorCallBack(error);
             } catch (ex) {
-                Console.error(`fetchData errorCallBack failed${Helpers.isNotEmptyString(templatePath) ? ` for template '${templatePath}' ` : ' '}with exception: ${ex}`);
+                Console.error(`fetchData errorCallBack failed${Helpers.isNotEmptyString(templatePath) ? ` for template '${templatePath}' ` : ' '}with exception: ${ex}.`);
             }
         };
 

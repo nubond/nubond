@@ -261,7 +261,7 @@ describe('Containers', () => {
             jest.runAllTimers();
 
             expect(cb).toHaveBeenCalledWith(true);
-            expect(console.error).toHaveBeenCalledWith(`${Constants.DISPLAY_NAME}: `, expect.stringContaining('nor html template'));
+            expect(console.error).toHaveBeenCalledWith(`${Constants.DISPLAY_NAME}: `, expect.stringContaining('neither an HTML template'));
         });
 
         it('should return false after exceeding MAX_PREPARE_ATTEMPTS', async () => {
@@ -550,7 +550,7 @@ describe('Containers', () => {
                 expect(console.error).toHaveBeenNthCalledWith(1, `${Constants.DISPLAY_NAME}: `,
                     "Invalid container 'l31-sync-debug': response does not indicate success: fetchData successCallBack failed with exception: Error: sanitize-boom.");
                 expect(console.error).toHaveBeenNthCalledWith(2, `${Constants.DISPLAY_NAME}: `,
-                    'fetchData errorCallBack failed with exception: Error: sanitize-boom');
+                    'fetchData errorCallBack failed with exception: Error: sanitize-boom.');
                 expect(cb).toHaveBeenCalledTimes(1);
                 expect(cb).toHaveBeenCalledWith(true);
                 expect(containers.isReady('l31-sync-debug')).toBe(false);
@@ -584,7 +584,7 @@ describe('Containers', () => {
                 expect(console.error).toHaveBeenCalledWith(`${Constants.DISPLAY_NAME}: `,
                     expect.stringContaining("successCallBack for template '/l31-debug.html' failed with exception: Error: sanitize-boom"));
                 expect(console.error).toHaveBeenCalledWith(`${Constants.DISPLAY_NAME}: `,
-                    "fetchData errorCallBack failed for template '/l31-debug.html' with exception: Error: sanitize-boom");
+                    "fetchData errorCallBack failed for template '/l31-debug.html' with exception: Error: sanitize-boom.");
                 expect(cb).toHaveBeenCalledWith(true);
                 expect(containers.isReady('l31-debug')).toBe(false);
 
@@ -597,7 +597,7 @@ describe('Containers', () => {
             });
         });
 
-        it('reports an HTTP error status with its cause, not as "nor html template … found" (L-51)', async () => {
+        it('reports an HTTP error status with its cause, not as "neither an HTML template … found" (L-51)', async () => {
             (globalThis as any).fetch = jest.fn().mockResolvedValue({
                 ok: false,
                 status: 404,
@@ -615,7 +615,7 @@ describe('Containers', () => {
 
             expect(console.error).toHaveBeenCalledWith(`${Constants.DISPLAY_NAME}: `,
                 "Invalid container 'http-err-c': response does not indicate success: Error: 404 (Not Found).");
-            expect(console.error).not.toHaveBeenCalledWith(expect.anything(), expect.stringContaining('nor html template'));
+            expect(console.error).not.toHaveBeenCalledWith(expect.anything(), expect.stringContaining('neither an HTML template'));
         });
 
         it('reports a network failure with its cause (L-51)', async () => {
@@ -677,7 +677,7 @@ describe('Containers', () => {
                     "Invalid container 'rej-obj': response does not indicate success: [object Object].");
             });
 
-            it('reports a rejection with no reason as a failure, not as "nor html template … found"', async () => {
+            it('reports a rejection with no reason as a failure, not as "neither an HTML template … found"', async () => {
                 const cb = await rejectWith('rej-undef', undefined);
                 expect(cb).toHaveBeenCalledWith(true);
                 expect(console.error).toHaveBeenCalledWith(`${Constants.DISPLAY_NAME}: `,
@@ -691,7 +691,7 @@ describe('Containers', () => {
                     "Invalid container 'rej-null': response does not indicate success: unknown error.");
             });
 
-            it('reports an empty-string rejection reason as a failure, not as "nor html template … found"', async () => {
+            it('reports an empty-string rejection reason as a failure, not as "neither an HTML template … found"', async () => {
                 const cb = await rejectWith('rej-empty', '');
                 expect(cb).toHaveBeenCalledWith(true);
                 expect(console.error).toHaveBeenCalledWith(`${Constants.DISPLAY_NAME}: `,

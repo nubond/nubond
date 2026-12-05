@@ -96,13 +96,13 @@ export class Events extends Base implements IHandler<Map<string, IEventsBindings
                             hasElementManipulations = hasElementManipulations || Constants.EXPRESSIONS.ELEMENT_EXECUTION_PARAM_REFERENCE_REGEXP.test(nExpression.expression);
                             this.nExpression.set(eventName, new EventsBindings(nExpression, debounce));
                         } else {
-                            Console.error(nativeElement, `multiple handlers for one event (${eventName}) are not supported`);
+                            Console.error(nativeElement, `multiple handlers for one event (${eventName}) are not supported.`);
                         }
                     } else {
-                        Console.error(nativeElement, `event handler can't be empty`);
+                        Console.error(nativeElement, `event handler can't be empty.`);
                     }
                 } else {
-                    Console.error(nativeElement, `event name can't be empty`);
+                    Console.error(nativeElement, `event name can't be empty.`);
                 }
             }
 
@@ -209,7 +209,7 @@ export class Events extends Base implements IHandler<Map<string, IEventsBindings
                     unSubscribe();
                 }                  
             }).catch(error => {
-                Console.error(this._nativeElement, `${key} event promise error: ${error}`);
+                Console.error(this._nativeElement, `${key} event promise error: ${error}.`);
             }).finally(() => {
                 this._contextBinder!.detectChanges();
             });

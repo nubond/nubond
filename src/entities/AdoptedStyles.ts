@@ -93,7 +93,7 @@ class TemplateEntityWithNameMetaData extends BaseTemplateEntityMetaData {
                             try {
                                 el(true);
                             } catch (ex) {
-                                Console.error(el, `AdoptedStyle readyCallBack failed with exception: ${ex}`);
+                                Console.error(el, `AdoptedStyle readyCallBack failed with exception: ${ex}.`);
                             }
                         }
                     });
@@ -104,14 +104,14 @@ class TemplateEntityWithNameMetaData extends BaseTemplateEntityMetaData {
                         this.setStyleTemplate(template!);
                         triggerReadyCallBacks();
                     }, error => {
-                        let errorMessage = `Invalid adopted style ${this.name}: `;
+                        let errorMessage = `Invalid adopted style '${this.name}': `;
 
                         if (Helpers.isNotEmptyString(error)) {
                             errorMessage += `style response does not indicate success: ${error}.`;
                         } else if (error === null) {
                             errorMessage += 'provided style template data is not a string or this string is empty.';
                         } else {
-                            errorMessage += 'nor style template, nor style template url, nor style template provider has been found.';
+                            errorMessage += 'neither a style template, nor a style template URL, nor a style template provider has been found.';
                         }
 
                         Console.error(errorMessage);
@@ -174,7 +174,7 @@ export class AdoptedStyles extends TemplateEntity<TemplateEntityWithNameMetaData
             if (templateMetaData!.isReady) {
                 return templateMetaData!.cssStyleSheet;
             } else {
-                Console.error(`AdoptedStyle '${rawName}' is not ready`);  
+                Console.error(`AdoptedStyle '${rawName}' is not ready.`);  
             }
         }
     }
@@ -186,7 +186,7 @@ export class AdoptedStyles extends TemplateEntity<TemplateEntityWithNameMetaData
         const name = isSystem ? rawName : rawName.toLowerCase();
 
         if (this.has(name)) {
-            Console.error(`AdoptedStyle with '${rawName}' name already exists, adopted style name should be case-insensitive unique.`);
+            Console.error(`AdoptedStyle with '${rawName}' name already exists, adopted style name should be unique (case-insensitive).`);
             return;
         }
 

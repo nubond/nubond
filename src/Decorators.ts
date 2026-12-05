@@ -96,20 +96,20 @@ export function AppRoot<T extends IContextConstructor>(...appBootstrapMetaData: 
                         if (Helpers.isUndefined(routerConfigOrRouter)) {
                             routerConfigOrRouter = trimmedEL;
                         } else {
-                            throw new Error(`${Constants.DISPLAY_NAME}: wrong app initialization meta data detected: multiple app route templates found.`);
+                            throw new Error(`${Constants.DISPLAY_NAME}: wrong app initialization metadata detected: multiple app route templates found.`);
                         }
                     } else {
                         if (Helpers.isUndefined(selectorOrElement)) {
                             selectorOrElement = trimmedEL;
                         } else {
-                            selectorOrElementValidationMessage = `${Constants.DISPLAY_NAME}: wrong app initialization meta data detected: multiple app root element or element selector found.\nIf you are trying to configure route, then route config should start from "/".`;
+                            selectorOrElementValidationMessage = `${Constants.DISPLAY_NAME}: wrong app initialization metadata detected: multiple app root elements or element selectors found.\nIf you are trying to configure route, then route config should start with "/".`;
                         }
                     }
                 } else {
                     if (Helpers.isUndefined(selectorOrElement)) {
                         selectorOrElement = <Element>el;
                     } else {
-                        selectorOrElementValidationMessage = `${Constants.DISPLAY_NAME}: wrong app initialization meta data detected: multiple app root element or element selector found.`;
+                        selectorOrElementValidationMessage = `${Constants.DISPLAY_NAME}: wrong app initialization metadata detected: multiple app root elements or element selectors found.`;
                     }
                 }
 
@@ -121,13 +121,13 @@ export function AppRoot<T extends IContextConstructor>(...appBootstrapMetaData: 
                     if (Helpers.isUndefined(globalConfig)) {
                         globalConfig = <IGlobalConfig>el;
                     } else {
-                        throw new Error(`${Constants.DISPLAY_NAME}: wrong app initialization meta data detected: multiple app global configs found.`);
+                        throw new Error(`${Constants.DISPLAY_NAME}: wrong app initialization metadata detected: multiple app global configs found.`);
                     }
                 } else if (isOfClassType(<object>el, ROUTER_TEMPLATE)) {
                     if (Helpers.isUndefined(routerConfigOrRouter)) {
                         routerConfigOrRouter = <IRouter>el;
                     } else {
-                        throw new Error(`${Constants.DISPLAY_NAME}: wrong app initialization meta data detected: multiple custom routers or route templates and custom router found.`);
+                        throw new Error(`${Constants.DISPLAY_NAME}: wrong app initialization metadata detected: multiple custom routers, or both a route template and a custom router, found.`);
                     }
                 }
             }
@@ -201,7 +201,7 @@ export function Container<T extends IContextConstructor>(htmlTemplateOrPathOrPro
                 (!Helpers.isString(draftHtmlTemplateOrPathOrProvider) && 
                  (!Helpers.isObject(draftHtmlTemplateOrPathOrProvider) || 
                   (Helpers.isObject(draftHtmlTemplateOrPathOrProvider) && !isOfType(<object>draftHtmlTemplateOrPathOrProvider, TEMPLATE_PROVIDER_TEMPLATE))))) {
-                Console.error(target, 'wrong container initialization meta data detected: there should be only 2 elements in configuration array: 1: container name, 2: html template or html template provider or html template url');
+                Console.error(target, 'wrong container initialization metadata detected: there should be only 2 elements in the configuration array: 1: container name, 2: HTML template, HTML template provider or HTML template URL.');
                 return target;
             }
 
@@ -212,7 +212,7 @@ export function Container<T extends IContextConstructor>(htmlTemplateOrPathOrPro
         }
 
         if (Helpers.isUndefined(htmlTemplateOrPathOrProvider)) {
-            Console.error(target, 'wrong container initialization meta data detected: html template not found.');
+            Console.error(target, 'wrong container initialization metadata detected: HTML template not found.');
             return target;
         }
 
@@ -222,7 +222,7 @@ export function Container<T extends IContextConstructor>(htmlTemplateOrPathOrPro
                     if (Helpers.isUndefined(contextConfig)) {
                         contextConfig = <IContextConfig>el;
                     } else {
-                        Console.error(target, `Wrong container initialization meta data detected: multiple container context configs found.`);
+                        Console.error(target, `wrong container initialization metadata detected: multiple container context configs found.`);
                         return target;
                     }
                 }
@@ -313,7 +313,7 @@ export function Component<T extends IComponentContextConstructor>(htmlTemplateOr
                 (!Helpers.isString(draftHtmlTemplateOrPathOrProvider) && 
                  (!Helpers.isObject(draftHtmlTemplateOrPathOrProvider) || 
                    (Helpers.isObject(draftHtmlTemplateOrPathOrProvider) && !isOfType(<object>draftHtmlTemplateOrPathOrProvider, TEMPLATE_PROVIDER_TEMPLATE))))) {
-                Console.error(target, 'wrong component initialization meta data detected: there should be only 2 elements in configuration array: 1: container name, 2: html template or html template provider or html template url');
+                Console.error(target, 'wrong component initialization metadata detected: there should be only 2 elements in the configuration array: 1: component name, 2: HTML template, HTML template provider or HTML template URL.');
                 return target;
             }
 
@@ -324,7 +324,7 @@ export function Component<T extends IComponentContextConstructor>(htmlTemplateOr
         }
 
         if (Helpers.isUndefined(htmlTemplateOrPathOrProvider)) {
-            Console.error(target, 'wrong component initialization meta data detected: html template not found.');
+            Console.error(target, 'wrong component initialization metadata detected: HTML template not found.');
             return target;
         }
 
@@ -333,28 +333,28 @@ export function Component<T extends IComponentContextConstructor>(htmlTemplateOr
                 if (Helpers.isUndefined(styleTemplateOrPathOrProvider)) {
                     styleTemplateOrPathOrProvider = <string | ITemplateProvider>el;
                 } else {
-                    Console.error(target, 'wrong component initialization meta data detected: multiple style template or style template provider or style template url found.');
+                    Console.error(target, 'wrong component initialization metadata detected: multiple style templates, style template providers or style template URLs found.');
                     return target;
                 }
             } else if (Helpers.isObject(el) && isOfType(<object>el, COMPONENT_CONTEXT_CONFIG_TEMPLATE)) {
                 if (Helpers.isUndefined(contextConfig)) {
                     contextConfig = <IComponentContextConfig>el;
                 } else {
-                    Console.error(target, 'wrong component initialization meta data detected: multiple component context configs found.');
+                    Console.error(target, 'wrong component initialization metadata detected: multiple component context configs found.');
                     return target;
                 }
             } else if (HTMLElement.isPrototypeOf(el)) {
                 if (Helpers.isUndefined(elementContext)) {
                     elementContext = <CustomElementConstructor>el;
                 } else {
-                    Console.error(target, 'wrong component initialization meta data detected: multiple custom element constructors found.');
+                    Console.error(target, 'wrong component initialization metadata detected: multiple custom element constructors found.');
                     return target;
                 }
             } else if (Helpers.isArray(el) && (<Array<any>>el).every(elem => Helpers.isNotEmptyString(elem))) {
                 if (Helpers.isUndefined(adoptedStyleNames)) {
                     adoptedStyleNames = <Array<string>>el;
                 } else {
-                    Console.error(target, 'wrong component initialization meta data detected: multiple adopted styles arrays found.');
+                    Console.error(target, 'wrong component initialization metadata detected: multiple adopted styles arrays found.');
                     return target;
                 }
             }
@@ -423,7 +423,7 @@ export function Aspect<T extends IAspectContextConstructor>(styleTemplateOrPathO
                     (!Helpers.isString(draftStyleTemplateOrPathOrProvider) && 
                     (!Helpers.isObject(draftStyleTemplateOrPathOrProvider) || 
                     (Helpers.isObject(draftStyleTemplateOrPathOrProvider) && !isOfType(<object>draftStyleTemplateOrPathOrProvider, TEMPLATE_PROVIDER_TEMPLATE))))) {
-                    Console.error(target, 'wrong aspect initialization meta data detected: there should be only 2 elements in configuration array: 1: aspect name, 2: style template or style template provider or style template url');
+                    Console.error(target, 'wrong aspect initialization metadata detected: there should be only 2 elements in the configuration array: 1: aspect name, 2: style template, style template provider or style template URL.');
                     return target;
                 }
 
@@ -439,14 +439,14 @@ export function Aspect<T extends IAspectContextConstructor>(styleTemplateOrPathO
                 if (Helpers.isUndefined(styleSanitizer)) {
                     styleSanitizer = <(style: string) => string>el;
                 } else {
-                    Console.error(target, 'wrong aspect initialization meta data detected: multiple styleSanitizer functions found.');
+                    Console.error(target, 'wrong aspect initialization metadata detected: multiple styleSanitizer functions found.');
                     return target;
                 }
             } else if (Helpers.isArray(el)) {
                 if (Helpers.isUndefined(adoptedStyleNames)) {
                     adoptedStyleNames = <Array<string>>el;
                 } else {
-                    Console.error(target, 'wrong aspect initialization meta data detected: multiple adopted styles arrays found.');
+                    Console.error(target, 'wrong aspect initialization metadata detected: multiple adopted styles arrays found.');
                     return target;
                 }
             }
@@ -525,7 +525,7 @@ export function $Template(name: string, htmlTemplateOrPathOrProvider: string | I
     if (!Helpers.isString(htmlTemplateOrPathOrProvider) && 
         (!Helpers.isObject(htmlTemplateOrPathOrProvider) || 
          (Helpers.isObject(htmlTemplateOrPathOrProvider) && !isOfType(<object>htmlTemplateOrPathOrProvider, TEMPLATE_PROVIDER_TEMPLATE)))) {
-        Console.error(`Template with name '${name}' has wrong initialization meta data: htmlTemplateOrPathOrProvider should have html template or html template provider or html template url`);
+        Console.error(`Template with name '${name}' has wrong initialization metadata: htmlTemplateOrPathOrProvider should be an HTML template, an HTML template provider or an HTML template URL.`);
         return name;
     }
 
@@ -546,7 +546,7 @@ export function $AdoptedStyle(name: string, styleTemplateOrPathOrProvider: strin
     if (!Helpers.isString(styleTemplateOrPathOrProvider) && 
         (!Helpers.isObject(styleTemplateOrPathOrProvider) || 
          (Helpers.isObject(styleTemplateOrPathOrProvider) && !isOfType(<object>styleTemplateOrPathOrProvider, TEMPLATE_PROVIDER_TEMPLATE)))) {
-        Console.error(`Template with name '${name}' has wrong initialization meta data: styleTemplateOrPathOrProvider should have style template or style template provider or style template url`);
+        Console.error(`Template with name '${name}' has wrong initialization metadata: styleTemplateOrPathOrProvider should be a style template, a style template provider or a style template URL.`);
         return name;
     }
 

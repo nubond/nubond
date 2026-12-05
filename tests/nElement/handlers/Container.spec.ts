@@ -393,6 +393,7 @@ describe('Container handler', () => {
         });
 
         it('should clean up when tryPrepare returns false', () => {
+            const consoleSpy = jest.spyOn(console, 'error').mockImplementation();
             const { handler } = createHandler('this.name');
             mockContainersEnv({ has: true, isReady: false, tryPrepareResult: false });
 
@@ -401,6 +402,9 @@ describe('Container handler', () => {
             handler.commit();
 
             // Should not throw — disposeInternal(true) + cleanUp called
+            expect(consoleSpy).toHaveBeenCalledWith(`${Constants.DISPLAY_NAME}: `, expect.anything(),
+                "invalid operation: Container with name 'asynccontainer' is unable to get HTML template.");
+            consoleSpy.mockRestore();
         });
 
         it('should report a failed template fetch, not "not found", when tryPrepare gives up (L-30)', () => {

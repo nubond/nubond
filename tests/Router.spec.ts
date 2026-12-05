@@ -383,7 +383,7 @@ describe('Router', () => {
         it.each(['/{page', '/[panel}', '/{page]', '/{page=home}/{id', '/#{page'])(
             'should throw when an opening bracket is not closed by its pair (L-5): %s', (template) => {
                 expect(() => new Router(template, () => true, () => false))
-                    .toThrow(/Open bracket does not match with closed bracket/);
+                    .toThrow(/Opening bracket does not match the closing bracket/);
             });
 
         it('should still accept well-formed slots, with surrounding spaces (L-5)', () => {
@@ -546,7 +546,7 @@ describe('Router', () => {
 
             // Should not throw, error is caught internally
             router.go({ page: 'about' });
-            expect(console.error).toHaveBeenCalledWith(`${Constants.DISPLAY_NAME}: `, expect.stringContaining('onBeforeStateChange call back execution error'));
+            expect(console.error).toHaveBeenCalledWith(`${Constants.DISPLAY_NAME}: `, expect.stringContaining('onBeforeStateChange callback execution error'));
             // State should still change since isStateChangeAllowed defaults to true
             expect(router.state!['page']).toBe('about');
         });
@@ -559,7 +559,7 @@ describe('Router', () => {
             });
 
             router.go({ page: 'about' });
-            expect(console.error).toHaveBeenCalledWith(`${Constants.DISPLAY_NAME}: `, expect.stringContaining('onAfterStateChange call back execution error'));
+            expect(console.error).toHaveBeenCalledWith(`${Constants.DISPLAY_NAME}: `, expect.stringContaining('onAfterStateChange callback execution error'));
             expect(router.state!['page']).toBe('about');
         });
     });
@@ -1654,7 +1654,7 @@ describe('Router', () => {
             router.go({ pag: 'oops' } as any); // typo
             expect(console.warn).toHaveBeenCalledWith(
                 expect.any(String),
-                expect.stringContaining("not able to find matching slot for 'pag' key")
+                expect.stringContaining("not able to find a matching slot for 'pag' key")
             );
         });
 
@@ -2211,7 +2211,7 @@ describe('Router', () => {
             expect(routeOf(router)).toBe('neverRegistered/s1/about');
             expect(slotsOf(router)).toBe('main/s1/about');
             expect(console.error).toHaveBeenCalledWith(`${Constants.DISPLAY_NAME}: `,
-                expect.stringContaining('roll-back to previous change, check route configuration'));
+                expect.stringContaining('roll back to the previous state, check route configuration'));
 
             router.go({ side: 's1' });
             expect(routeOf(router)).toBe('main/s1/about');

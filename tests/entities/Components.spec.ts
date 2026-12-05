@@ -339,7 +339,7 @@ describe('Components', () => {
             components.tryPrepare('no-html-comp', cb);
             jest.runAllTimers();
 
-            expect(console.error).toHaveBeenCalledWith(`${Constants.DISPLAY_NAME}: `, expect.stringContaining('nor html template'));
+            expect(console.error).toHaveBeenCalledWith(`${Constants.DISPLAY_NAME}: `, expect.stringContaining('neither an HTML template'));
             expect(components.isReady('no-html-comp')).toBe(false);
             expect(cb).toHaveBeenCalledWith(true);
         });
@@ -355,7 +355,7 @@ describe('Components', () => {
             components.tryPrepare('no-style-comp', cb);
             jest.runAllTimers();
 
-            expect(console.error).toHaveBeenCalledWith(`${Constants.DISPLAY_NAME}: `, expect.stringContaining('nor style template'));
+            expect(console.error).toHaveBeenCalledWith(`${Constants.DISPLAY_NAME}: `, expect.stringContaining('neither a style template'));
             expect(components.isReady('no-style-comp')).toBe(false);
             expect(cb).toHaveBeenCalledWith(true);
         });
@@ -552,7 +552,7 @@ describe('Components', () => {
 
             expect(console.error).toHaveBeenCalledWith(
                 `${Constants.DISPLAY_NAME}: `,
-                expect.stringContaining('is not valid custom element name')
+                expect.stringContaining('is not a valid custom element name')
             );
             expect(components.has('badname')).toBe(false);
         });
@@ -693,7 +693,7 @@ describe('Components', () => {
         describe('L-40: unknown adopted-style names are reported', () => {
             //the file-wide beforeEach spies on console.error; Console.error prefixes the display name
             const adoptedStyleErrors = () => (console.error as jest.Mock).mock.calls
-                                                .filter(call => String(call[call.length - 1]).includes('adoptedStyle'));
+                                                .filter(call => String(call[call.length - 1]).includes('adopted style'));
 
             it('should log one error naming the missing style, with the component host', () => {
                 adoptedStyles.add('l40-ready', '.r { color: red; }', () => undefined);
@@ -702,7 +702,7 @@ describe('Components', () => {
                 const shadowRoot = bindComponent(['l40-ready', 'l40-unregistered']);
 
                 expect(adoptedStyleErrors()).toEqual([
-                    [`${Constants.DISPLAY_NAME}: `, shadowRoot.host, 'unable to get l40-unregistered adoptedStyle for component.']
+                    [`${Constants.DISPLAY_NAME}: `, shadowRoot.host, "unable to get 'l40-unregistered' adopted style for component."]
                 ]);
                 expect([...shadowRoot.adoptedStyleSheets]).toContain(sheet);
             });
@@ -758,7 +758,7 @@ describe('Components', () => {
             jest.runAllTimers();
 
             expect(console.error).toHaveBeenCalledWith(`${Constants.DISPLAY_NAME}: `,
-                "fetchData errorCallBack failed for template '/l52.html' with exception: Error: sanitize-boom");
+                "fetchData errorCallBack failed for template '/l52.html' with exception: Error: sanitize-boom.");
             expect(cb).toHaveBeenCalledWith(true);
             expect(components.isReady('l52-comp')).toBe(false);
 
@@ -782,7 +782,7 @@ describe('Components', () => {
             jest.runAllTimers();
 
             expect(console.error).toHaveBeenCalledWith(`${Constants.DISPLAY_NAME}: `,
-                "fetchData errorCallBack failed for template '/l52.css' with exception: Error: sanitize-boom");
+                "fetchData errorCallBack failed for template '/l52.css' with exception: Error: sanitize-boom.");
             expect(cb).toHaveBeenCalledWith(true);
             expect(components.isReady('l52-style-comp')).toBe(false);
 

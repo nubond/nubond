@@ -56,7 +56,7 @@ export class ExpressionExecutor implements IDisposable {
                     compiledFn = (() => (() => undefined));
                     paramsToExpression!.set(identity, compiledFn);
                     
-                    Console.error(element, `expression "${expression}" compilation error: ${ex}`);
+                    Console.error(element, `expression "${expression}" compilation error: ${ex}.`);
                 }
             }
         }
@@ -68,7 +68,7 @@ export class ExpressionExecutor implements IDisposable {
             if (this._showDebugInfo) {
                 throw ex;
             } else {
-                Console.error(element, `expression "${expression}" execution error: ${ex}`);
+                Console.error(element, `expression "${expression}" execution error: ${ex}.`);
             }
         }
     }
@@ -101,9 +101,9 @@ export class ExpressionExecutor implements IDisposable {
             if (!multiStatementExpression) {
                 if (this._showDebugInfo) {
                     Console.warn(element, 
-                                 `expression '`, expression, `' is evaluated in multi-statement way,`,
-                                 'this means that it will never have a return value.\n',
-                                 `Typically this happens when expression has multiple parts splitted with ';', if this is the case, try to use comma operator (',') instead.\n`,
+                                 `expression '`, expression, `' is evaluated as multiple statements,`,
+                                 'which means that it will never have a return value.\n',
+                                 `Typically this happens when an expression has multiple parts split with ';'; if this is the case, try to use the comma operator (',') instead.\n`,
                                  `Error details: ${ex}.`);
                 }
                 return this.compileFunction(expression, paramNames, transformerNames, element, true);

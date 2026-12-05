@@ -64,10 +64,10 @@ export class Template extends InitializableBase implements IHandler<ITemplateBin
 
                     this._nElementProjection = new NElementProjection(nativeElement, nativeElement, false);
                 } else {
-                    Console.error(nativeElement, `invalid operation: template '${expression}' not found`);
+                    Console.error(nativeElement, `invalid operation: template '${expression}' not found.`);
                 }
             } else {
-                Console.error(nativeElement, `invalid operation: template name should start with '${Constants.EXPRESSIONS.CONSTANT_BIND_PREFIX_CHAR}'`);
+                Console.error(nativeElement, `invalid operation: template name should start with '${Constants.EXPRESSIONS.CONSTANT_BIND_PREFIX_CHAR}'.`);
             }
         }
     }

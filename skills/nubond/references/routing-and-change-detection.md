@@ -188,7 +188,7 @@ child sees the new values only once it becomes visible again.
 | **Pessimistic** | Same triggers, but after each pass the tree is checked for stability; if any handler committed a change, the pass re-runs until the tree stabilizes. Catches cascading updates within a single trigger, at the cost of extra work. |
 
 Capped at **10** consecutive re-runs; exceeding it logs
-`tree can't stabilize in 10 change detection cycles` and stops.
+`tree can't stabilize in 10 change detection cycles.` and stops.
 
 > **Pass-to-pass loops have their own guard — and it is permanent.** The cap above bounds pessimistic
 > re-runs *within* one pass. An expression that writes a `@Detector()` property schedules a new pass

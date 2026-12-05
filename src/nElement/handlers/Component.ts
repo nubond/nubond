@@ -118,7 +118,7 @@ export class Component extends ContextedBase<ComponentContextEntityData> impleme
                         }
                     } else {
                         this.disposeInternal(true);
-                        Console.error(this.nativeElement, `invalid operation: Component '${this.nativeElement!.tagName}' meta data is not found.`);
+                        Console.error(this.nativeElement, `invalid operation: Component '${this.nativeElement!.tagName}' metadata is not found.`);
                     }
                 } else {
                     if (Environment.components.tryPrepare(this._currentComponentName, () => {
@@ -128,7 +128,7 @@ export class Component extends ContextedBase<ComponentContextEntityData> impleme
                         result = null;
                     } else {
                         this.disposeInternal(true);
-                        Console.error(this.nativeElement, `invalid operation: Component '${this.nativeElement!.tagName}' meta data is not found.`);
+                        Console.error(this.nativeElement, `invalid operation: Component '${this.nativeElement!.tagName}' metadata is not found.`);
                     }
                 }
             } else {

@@ -146,7 +146,7 @@ export class ContextBinder implements IBindableContextBinder {
             try {
                 this._onDisposeCallBackEvent.raise();
             } catch(ex) {
-                Console.error(this.rootNElement, `onDispose call back execution error: ${ex}`);
+                Console.error(this.rootNElement, `onDispose callback execution error: ${ex}.`);
             }
 
             this._parent = null;
@@ -186,7 +186,7 @@ export class ContextBinder implements IBindableContextBinder {
         try {
             this._onContainerAttachedCallBackEvent.raise(context);
         } catch(ex) {
-             Console.error(this.rootNElement, `onContainerAttached call back execution error: ${ex}`);
+             Console.error(this.rootNElement, `onContainerAttached callback execution error: ${ex}.`);
         }
     }
 
@@ -194,7 +194,7 @@ export class ContextBinder implements IBindableContextBinder {
         try {
             this._onContainerDetachedCallBackEvent.raise(context);
         } catch(ex) {
-             Console.error(this.rootNElement, `onContainerDetached call back execution error: ${ex}`);
+             Console.error(this.rootNElement, `onContainerDetached callback execution error: ${ex}.`);
         }
     }
 
@@ -202,7 +202,7 @@ export class ContextBinder implements IBindableContextBinder {
         try {
             this._onInputsRefreshDoneCallBackEvent.raise();
         } catch(ex) {
-            Console.error(this.rootNElement, `onInputsRefreshDone call back execution error: ${ex}`);
+            Console.error(this.rootNElement, `onInputsRefreshDone callback execution error: ${ex}.`);
         }
     }
 
@@ -211,7 +211,7 @@ export class ContextBinder implements IBindableContextBinder {
             try {
                 this._onDetectChangesDoneCallBackEvent.raise();
             } catch(ex) {
-                Console.error(this.rootNElement, `onDetectChangesDone call back execution error: ${ex}`);
+                Console.error(this.rootNElement, `onDetectChangesDone callback execution error: ${ex}.`);
             }
         }
     }
@@ -352,13 +352,13 @@ export class ContextBinder implements IBindableContextBinder {
 
                     result = true;
                 } else {
-                    Console.error(element, 'invalid operation: context is already disposed');
+                    Console.error(element, 'invalid operation: context is already disposed.');
                 }
             } else {
-                Console.error(element, 'invalid operation: context is already binded');
+                Console.error(element, 'invalid operation: context is already bound.');
             }
         } else {
-            Console.error(context, 'invalid operation: context is already set');
+            Console.error(context, 'invalid operation: context is already set.');
         }
 
         return result;
@@ -401,7 +401,7 @@ export class ContextBinder implements IBindableContextBinder {
                     if (cycle < this.MAX_CHANGE_DETECTION_CYCLES) {
                         this.processChangeDetection(cycle + 1);
                     } else {
-                        Console.error(`tree can't stabilize in ${this.MAX_CHANGE_DETECTION_CYCLES} change detection cycles`);
+                        Console.error(`tree can't stabilize in ${this.MAX_CHANGE_DETECTION_CYCLES} change detection cycles.`);
                     }
                 }
             }
@@ -419,10 +419,10 @@ export class ContextBinder implements IBindableContextBinder {
 
                 if (!Helpers.isUndefined(descriptor)) {
                     if (Helpers.isFunction(descriptor!.get) || Helpers.isFunction(descriptor!.set)) {
-                        Console.error(context, `invalid operation: property '${propertyName}' has getter or setter or both, such properties cannot be decorated. Only a simple configurable property can be decorated.`);
+                        Console.error(context, `invalid operation: property '${propertyName}' has a getter, a setter or both; such properties cannot be decorated. Only a simple configurable property can be decorated.`);
                         continue;
                     } else if (!descriptor!.configurable) {
-                        Console.error(context, `invalid operation: property '${propertyName}' should be configurable and cannot be decorated. Only a simple configurable property can be decorated.`);
+                        Console.error(context, `invalid operation: property '${propertyName}' is not configurable and cannot be decorated. Only a simple configurable property can be decorated.`);
                         continue;
                     }
                 }
@@ -475,10 +475,10 @@ export class ContextBinder implements IBindableContextBinder {
 
                 if (!Helpers.isUndefined(descriptor)) {
                     if (Helpers.isFunction(descriptor!.get) || Helpers.isFunction(descriptor!.set)) {
-                        Console.error(context, `invalid operation: property '${propertyName}' has getter or setter or both, such properties cannot be decorated. Only a simple configurable property can be decorated.`);
+                        Console.error(context, `invalid operation: property '${propertyName}' has a getter, a setter or both; such properties cannot be decorated. Only a simple configurable property can be decorated.`);
                         continue;
                     } else if (!descriptor!.configurable) {
-                        Console.error(context, `invalid operation: property '${propertyName}' should be configurable and cannot be decorated. Only a simple configurable property can be decorated.`);
+                        Console.error(context, `invalid operation: property '${propertyName}' is not configurable and cannot be decorated. Only a simple configurable property can be decorated.`);
                         continue;
                     }
                 }

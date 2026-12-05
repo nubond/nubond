@@ -259,7 +259,7 @@ describe('Templates', () => {
             jest.runAllTimers();
 
             expect(cb).toHaveBeenCalledWith(true);
-            expect(console.error).toHaveBeenCalledWith(`${Constants.DISPLAY_NAME}: `, expect.stringContaining('nor html template'));
+            expect(console.error).toHaveBeenCalledWith(`${Constants.DISPLAY_NAME}: `, expect.stringContaining('neither an HTML template'));
         });
 
         it('should return false after exceeding MAX_PREPARE_ATTEMPTS', async () => {
@@ -472,7 +472,7 @@ describe('Templates', () => {
             jest.runAllTimers();
 
             expect(console.error).toHaveBeenCalledWith(`${Constants.DISPLAY_NAME}: `,
-                "fetchData errorCallBack failed for template '/l52.html' with exception: Error: sanitize-boom");
+                "fetchData errorCallBack failed for template '/l52.html' with exception: Error: sanitize-boom.");
             expect(cb).toHaveBeenCalledWith(true);
             expect(templates.isReady('l52')).toBe(false);
 

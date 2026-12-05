@@ -21,59 +21,59 @@ expression compile/execution errors **throw** instead of silently yielding `unde
 |---|---|---|
 | `invalid operation: Container with name 'X' not found.` | The container class was never imported, so its decorator never ran. | Import it and add it to the parent's decorator args. Check spelling — lookup is case-insensitive but the name must match the class name. |
 | `invalid operation: Container with name 'X' is unable to get HTML template.` | The container is registered, but its URL/provider template failed to load 3 times (the per-attempt `Invalid container 'X': …` errors precede it). | Fix the path, provider or server response; check that the sanitizer doesn't throw. |
-| `unable to get X adoptedStyle for component.` / `… for aspect with 'Y' name.` | An adopted-style name in `@Component`/`@Aspect` is not registered (typo, or `$AdoptedStyle` never imported), or its fetch kept failing. Logged once per host element; the other styles are still adopted. | Fix the name or register the style with `$AdoptedStyle` before the entity is used. |
-| `aspect with 'X' name not found` | Aspect not imported/registered. | Add it to `@AppRoot` deps. Remember the name is the **kebab-cased** class name (`Tooltip` → `tooltip`). |
-| `Component name X is not valid custom element name.` | Single-word class name produced a tag without a hyphen. | Rename the class (`ItemCard`) or use the tuple form: `@Component(['my-button', html], css)`. |
+| `unable to get 'X' adopted style for component.` / `… for aspect with 'Y' name.` | An adopted-style name in `@Component`/`@Aspect` is not registered (typo, or `$AdoptedStyle` never imported), or its fetch kept failing. Logged once per host element; the other styles are still adopted. | Fix the name or register the style with `$AdoptedStyle` before the entity is used. |
+| `aspect with 'X' name not found.` | Aspect not imported/registered. | Add it to `@AppRoot` deps. Remember the name is the **kebab-cased** class name (`Tooltip` → `tooltip`). |
+| `Component name 'X' is not a valid custom element name.` | Single-word class name produced a tag without a hyphen. | Rename the class (`ItemCard`) or use the tuple form: `@Component(['my-button', html], css)`. |
 | `Component/Container/Aspect with 'X' name already exists…` | Two classes map to the same case-insensitive name. | Rename one, or give an explicit name via the tuple form. |
 | `Injection 'X' cannot be resolved.` | Class not registered with `@Injectable`/`$Injectable`, or the service is not available for this entity type. The class being constructed is the first console argument. | Add `@Injectable()`; check the availability matrix — `ElementManipulations`/`ElementSubscriptions` exist only in components and aspects. |
 | `Injection 'Object' cannot be resolved.` | A constructor parameter typed with an interface, `any`, `unknown`, a union or a generic — TypeScript emits `Object` for those, and the parameter arrives `undefined`. | Type the parameter with a concrete (registered) class. |
 | `Injection 'X' cannot be resolved as it is a circular reference: A->B->A` | Constructor cycle. | Break it: inject a shared third service, or resolve lazily inside a method. |
 | `Injection 'X' already exists, injection should be unique.` | The same class was registered twice (`@Injectable` plus `$Injectable`, or a duplicated import path). | Register once. |
-| `property 'X' has getter or setter or both, such properties cannot be decorated` | `@Detector()`/`@Eventer()` on an accessor. | Use a plain field, and do the extra work in a normal method. |
-| `property 'X' should be configurable and cannot be decorated` | Property was defined non-configurable. | Use a plain class field. |
+| `property 'X' has a getter, a setter or both; such properties cannot be decorated.` | `@Detector()`/`@Eventer()` on an accessor. | Use a plain field, and do the extra work in a normal method. |
+| `property 'X' is not configurable and cannot be decorated.` | Property was defined non-configurable. | Use a plain class field. |
 | `Unable to get <entity> template in 3 attempts.` | A URL/provider template kept failing to load. | Fix the path/provider; note nuBond gives up after 3 attempts. |
-| `Container 'X' is not ready` / `Aspect 'X' is not ready` | Async template/style requested before it resolved. | Usually transient; if persistent, the fetch is failing — check the preceding error. |
-| `invalid operation: context is already binded` / `already set` | The same context instance was bound twice. | Do not reuse a context instance across elements. |
-| `Transformers with 'X' name cannot be created, this name is reserved.` | Collides with `item`, `index`, `count`, `element`, `nativeElement`, `event`, `data`, `unSubscribe`, `router`. | Rename, or pass an explicit name: `@Transformer('fmtDate')`. |
+| `Container 'X' is not ready.` / `Aspect 'X' is not ready.` | Async template/style requested before it resolved. | Usually transient; if persistent, the fetch is failing — check the preceding error. |
+| `invalid operation: context is already bound.` / `already set.` | The same context instance was bound twice. | Do not reuse a context instance across elements. |
+| `Transformer with 'X' name cannot be created, this name is reserved.` | Collides with `item`, `index`, `count`, `element`, `nativeElement`, `event`, `data`, `unSubscribe`, `router`. | Rename, or pass an explicit name: `@Transformer('fmtDate')`. |
 | `… class name (Xy) looks like a minified class name.` | Minifier mangled class names. | Configure the minifier to preserve class names, or pass explicit names everywhere. |
-| `Attempt to create multiple nuBond applications binded to the same already bounded tree found` | An `@AppRoot` on an element that already is an app root, or that sits inside one (the bound ancestor is the logged element). | Give each app its own, non-nested element/selector. |
+| `Attempt to create multiple nuBond applications bound to the same tree detected, application cannot be created.` | An `@AppRoot` on an element that already is an app root, or that sits inside one (the bound ancestor is the logged element). | Give each app its own, non-nested element/selector. |
 | `Element with selector 'X' not found, application cannot be created.` | `@AppRoot` string not starting with `/` is a selector — often a route template missing its leading `/`. | Fix the selector, or prefix the route with `/` (`'/#[page=main]'`). |
 | `Invalid selector 'X', application cannot be created.` | Same cause, but the string is not even valid CSS — e.g. `'#/{page}'`. | Prefix the route template with `/`. |
-| `Root element is not connected to DOM, application cannot be created.` | `@AppRoot` was given an element that is not in the document. Appending it later does not revive the app. | Attach the element first, then bind. |
+| `Root element is not connected to the DOM, application cannot be created.` | `@AppRoot` was given an element that is not in the document. Appending it later does not revive the app. | Attach the element first, then bind. |
 
 ### Template / binding
 
 | Message | Cause | Fix |
 |---|---|---|
 | `element can't have nb-value and nb-html bindings at the same time.` | Mutually exclusive content handlers. | Split across nested elements. Groups: content (`value`/`html`/`switch`/`container`/component/`template`), structure (`case`/`default`/`repeat`), function (`case`/`default`/`if`). |
-| `nb-case must have direct nb-switch nuBond parent` (also `nb-default`) | A wrapper element with its own `nb-*` binding sits between switch and case (plain wrappers are transparent). | Make the case a direct child, or move `nb-switch` onto the wrapper. |
-| `there should be only one nb-default for one nb-switch` | Multiple defaults. | Keep one. |
-| `classes should be changed via nb-class` / `styles … via nb-style` / `text content … via nb-value` / `html content … via nb-html` / `outerHTML cannot be changed` / `__proto__ cannot be changed` | Used `nb-attr:class`, `nb-prop:className`, `nb-prop:textContent`, `nb-prop:outerHTML`, `nb-prop:__proto__`, etc. | Use the dedicated handler. |
-| `system (X) attribute changes is not allowed` | Tried to bind an `nb-*` framework attribute through `nb-attr:`. | Framework attributes are managed by nuBond; drop the binding. |
-| `incorrect binding found, nb-X attributes should have value.` | An `nb-*` attribute left empty. | Give it an expression, or remove it. Only `nb-aspect:*` and `nb-default` may be valueless. |
-| `incorrect binding found, nb-X should have meta value, like: …` | A name-taking handler written without its name: `nb-var="…"`, `nb-event="…"`, `nb-in="…"`, `nb-prop`, `nb-attr`, `nb-aspect`, `nb-in-ref`. Nothing is bound. | Add the name: `nb-var:total="…"`, `nb-event:click="…"`. Only `nb-repeat` is valid without one. |
-| `multiple handlers for one attribute/property/event/in/variable (X) are not supported` | Duplicate `nb-attr:x` etc. on one element. | Keep one; combine logic in the expression. |
+| `nb-case must have a direct nb-switch nuBond parent.` (also `nb-default`) | A wrapper element with its own `nb-*` binding sits between switch and case (plain wrappers are transparent). | Make the case a direct child, or move `nb-switch` onto the wrapper. |
+| `there should be only one nb-default for one nb-switch.` | Multiple defaults. | Keep one. |
+| `classes should be changed via nb-class.` / `styles … via nb-style.` / `text content … via nb-value.` / `html content … via nb-html.` / `outerHTML cannot be changed.` / `__proto__ cannot be changed.` | Used `nb-attr:class`, `nb-prop:className`, `nb-prop:textContent`, `nb-prop:outerHTML`, `nb-prop:__proto__`, etc. | Use the dedicated handler. |
+| `system (X) attribute changes are not allowed.` | Tried to bind an `nb-*` framework attribute through `nb-attr:`. | Framework attributes are managed by nuBond; drop the binding. |
+| `incorrect binding found, nb-X attributes should have a value.` | An `nb-*` attribute left empty. | Give it an expression, or remove it. Only `nb-aspect:*` and `nb-default` may be valueless. |
+| `incorrect binding found, nb-X should have a meta value, like: …` | A name-taking handler written without its name: `nb-var="…"`, `nb-event="…"`, `nb-in="…"`, `nb-prop`, `nb-attr`, `nb-aspect`, `nb-in-ref`. Nothing is bound. | Add the name: `nb-var:total="…"`, `nb-event:click="…"`. Only `nb-repeat` is valid without one. |
+| `multiple handlers for one attribute/property/event/in/variable (X) are not supported.` | Duplicate `nb-attr:x` etc. on one element. | Keep one; combine logic in the expression. |
 | `incorrect conditional class expression, expected: {a: cond1; b: cond2}` | Malformed `nb-class`. | Use `;` between entries; escape a literal `;` as `\;` (inside a quoted `'…'` / `"…"` / `` `…` `` literal no escape is needed). |
 | `expression "x, b: y" compilation error: SyntaxError: Unexpected token ':'` (a `bind error` with `showDebugInfo`) on an `nb-class` | Entries separated with `,` — everything after the first key became one malformed expression. No class from that binding is applied. | Separate entries with `;`. |
 | `conditional class expression can't mutate static (X) class.` | A conditional `nb-class` key names a class that is also in the element's `class="…"`. That key is not bound; the class stays on. | Remove the class from the markup and let the condition own it. |
-| `duplicated class name (X) found.` | The same key twice in a conditional `nb-class`. First one wins. | Merge the conditions into one entry. |
+| `duplicate class name (X) found.` | The same key twice in a conditional `nb-class`. First one wins. | Merge the conditions into one entry. |
 | `value with 'X' name cannot be created, this name is reserved.` / `… is not a valid identifier.` | `nb-var` name collides with a reserved name or a transformer, or is not a JS identifier (`nb-var:let`, `nb-var:my-2nd`). | Rename the variable. |
-| `repeat prefix 'X' name cannot be created, it is conflicting with <name> transformer.` | `nb-repeat:x` generates `xItem`/`xIndex`/`xCount` colliding with a transformer. | Rename the prefix. |
+| `repeat prefix 'X' name cannot be created, it conflicts with the '<name>' transformer.` | `nb-repeat:x` generates `xItem`/`xIndex`/`xCount` colliding with a transformer. | Rename the prefix. |
 | `repeat prefix 'X' name cannot be created, it is not a valid identifier.` | Hyphenated or otherwise non-identifier prefix (`nb-repeat:outer-list`). The repeat does not run. | Use one lowercase word. |
-| `invalid operation: template 'X' not found` / `template name should start with '@'` | `nb-template` misuse. | `$Template('x', html)` before use; always write `nb-template="@x"`. |
-| `Invalid template 'X': html templates cannot reference themselves.` | The template contains `nb-template="@X"` pointing at itself. It renders empty. | Remove the self-reference (cycles through a second template are *not* caught — they overflow the stack). |
+| `invalid operation: template 'X' not found.` / `template name should start with '@'.` | `nb-template` misuse. | `$Template('x', html)` before use; always write `nb-template="@x"`. |
+| `Invalid template 'X': HTML templates cannot reference themselves.` | The template contains `nb-template="@X"` pointing at itself. It renders empty. | Remove the self-reference (cycles through a second template are *not* caught — they overflow the stack). |
 | `X input set error, object cannot be cloned, try to use nb-in-ref:name instead of nb-in:name` | `structuredClone` failed on an `nb-in` value — a function, a DOM node, or an object carrying one. Logged every pass; the child's property is set to `undefined`. | Switch to `nb-in-ref:` — required for callbacks, class instances with methods, DOM nodes. |
 | `X input initial value cannot be cloned` (warning) | The *child's own* initial value for an `nb-in` property is not cloneable. | Harmless — the input is still delivered; initialize the property with plain data to silence it. |
 | `X event promise error: …` | A promise returned from an `nb-event` handler rejected. | Handle the failure inside the handler. |
-| `onX looks like an HTML Event Attribute, event subscription should be done via nb-event` (warning, debug only) | `nb-attr:on…` target. The binding is still created. | Use `nb-event:`. Non-event names starting with `on` (`once`) warn too — ignore those. |
+| `onX looks like an HTML Event Attribute, event subscription should be done via nb-event.` (warning, debug only) | `nb-attr:on…` target. The binding is still created. | Use `nb-event:`. Non-event names starting with `on` (`once`) warn too — ignore those. |
 | `expression "…" compilation error` / `execution error` | Syntax error or runtime throw in the expression. | Check quoting inside the attribute; move complex logic into a method. |
-| `expression '…' is evaluated in multi-statement way` (warning) | A `;` in the expression. | Use the comma operator `,`. Otherwise the expression always returns `undefined`. |
-| `element original children will be replaced by nb-value` / `…by nb-html` (warning) | `nb-value`/`nb-html` on an element that has real children. | Move the binding to a child element. |
-| `container is mapped to route, that is not configured.` | `nb-container="%slot"` without a route template. | Add the route template to `@AppRoot`, or use `@ContainerName`. |
+| `expression '…' is evaluated as multiple statements` (warning) | A `;` in the expression. | Use the comma operator `,`. Otherwise the expression always returns `undefined`. |
+| `element's original children will be replaced by 'nb-value'.` / `…by 'nb-html'.` (warning) | `nb-value`/`nb-html` on an element that has real children. | Move the binding to a child element. |
+| `container is mapped to a route, but the router is not configured.` | `nb-container="%slot"` without a route template. | Add the route template to `@AppRoot`, or use `@ContainerName`. |
 | `Router: container 'X' not found, can't route.` | Route slot value is not a registered container name. | Register the container, or fix the slot value. |
-| `tree can't stabilize in 10 change detection cycles` | Pessimistic strategy with a binding that keeps mutating state. | Remove side effects from bindings (`nb-exec` that writes state read by another binding is the usual culprit). |
+| `tree can't stabilize in 10 change detection cycles.` | Pessimistic strategy with a binding that keeps mutating state. | Remove side effects from bindings (`nb-exec` that writes state read by another binding is the usual culprit). |
 | `X property value can't stabilize in 10 change detection cycles, detector is disabled.` | An expression keeps assigning the `@Detector()` property `X` a value that never settles (a counter, `Date.now()`, `Math.random()`). That detector no longer triggers detection for the life of its context. | Move the write out of the template into the handler that changes the source state. |
-| `Low performance for repeat expression is expected…` (warning) | `nb-repeat` over a plain object. | Repeat over an array; convert with `Object.values(...)`. |
+| `Low performance is expected for this repeat expression…` (warning) | `nb-repeat` over a plain object. | Repeat over an array; convert with `Object.values(...)`. |
 
 ## Traps that produce no error at all
 
@@ -323,7 +323,7 @@ the first `data` set).
 
 **An entity registered after its tree was built is permanently inert (by design).** Components,
 aspects and templates resolve at tree-construction time with no re-scan. A late `nb-template` logs
-`invalid operation: template '<name>' not found`. Import everything eagerly from the app root.
+`invalid operation: template '<name>' not found.` Import everything eagerly from the app root.
 
 **Registering a transformer late can freeze whole subtrees** — a name colliding with an existing
 `nb-var` or repeat prefix produces a duplicate strict-mode parameter and every expression in that scope

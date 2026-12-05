@@ -211,7 +211,7 @@ describe('ContextedBase', () => {
             expect(inMap.get('myProp')!.ref).toBe(false);
             expect(inMap.get('myProp')!.nExpression.expression).toBe('this.value');
             expect(consoleSpy).toHaveBeenCalledWith('nuBond: ', expect.anything(),
-                                                    'multiple handlers for one in (myProp) are not supported');
+                                                    'multiple handlers for one in (myProp) are not supported.');
         });
 
         it('lets in win over in-ref on a name collision even when in-ref is declared first', () => {
@@ -227,7 +227,7 @@ describe('ContextedBase', () => {
             expect(inMap.size).toBe(1);
             expect(inMap.get('myProp')!.ref).toBe(false);
             expect(consoleSpy).toHaveBeenCalledWith('nuBond: ', expect.anything(),
-                                                    'multiple handlers for one in (myProp) are not supported');
+                                                    'multiple handlers for one in (myProp) are not supported.');
         });
 
         it('logs error when in-handler value is empty (undefined)', () => {
@@ -1568,13 +1568,16 @@ describe('ContextedBase', () => {
 
 describe('L-22: special-name guard on input targets', () => {
     let errorSpy: jest.SpyInstance;
+    let warnSpy: jest.SpyInstance;
 
     beforeEach(() => {
         errorSpy = jest.spyOn(console, 'error').mockImplementation();
+        warnSpy = jest.spyOn(console, 'warn').mockImplementation();
     });
 
     afterEach(() => {
         errorSpy.mockRestore();
+        warnSpy.mockRestore();
         Constants.changeCompliancyWithW3C(false);
         jest.useRealTimers();
         document.body.replaceChildren();
@@ -1596,7 +1599,7 @@ describe('L-22: special-name guard on input targets', () => {
         expect(inMap.has('__proto__')).toBe(false);
         expect(inMap.has('label')).toBe(true);
         expect(errorSpy).toHaveBeenCalledWith(`${Constants.DISPLAY_NAME}: `, el,
-            `${handlerName} handler should not change system native __proto__ property`);
+            `${handlerName} handler should not change system native __proto__ property.`);
     });
 
     it('rejects the W3C spelling too (data-nb-in--__proto__)', () => {
@@ -1610,7 +1613,7 @@ describe('L-22: special-name guard on input targets', () => {
 
         expect(handler.nExpression!.nInExpression!.has('__proto__')).toBe(false);
         expect(errorSpy).toHaveBeenCalledWith(`${Constants.DISPLAY_NAME}: `, el,
-            'data-nb-in handler should not change system native __proto__ property');
+            'data-nb-in handler should not change system native __proto__ property.');
     });
 
     it('a real container keeps its prototype and methods', () => {
@@ -1661,7 +1664,7 @@ describe('L-22: special-name guard on input targets', () => {
         expect(Object.getPrototypeOf(p)).toBe(HTMLParagraphElement.prototype);
         expect((p as any).polluted).toBeUndefined();
         expect(p.title).toBe('kept');
-        expect(errorSpy).toHaveBeenCalledWith(`${Constants.DISPLAY_NAME}: `, p, '__proto__ cannot be changed');
+        expect(errorSpy).toHaveBeenCalledWith(`${Constants.DISPLAY_NAME}: `, p, '__proto__ cannot be changed.');
 
         binder.dispose();
     });
@@ -1693,6 +1696,11 @@ describe('L-22: special-name guard on input targets', () => {
             expect(errorSpy).toHaveBeenCalledWith(`${Constants.DISPLAY_NAME}: `, expect.anything(),
                 expect.stringContaining('this.greet is not a function'));
             expect(errorSpy).not.toHaveBeenCalledWith(expect.anything(), expect.anything(), expect.stringContaining('greet input'));
+            // nb-in clones the child's own initial value as its compare baseline; greet() is a function, so that clone fails (warning only)
+            if (handler === 'nb-in') {
+                expect(warnSpy).toHaveBeenCalledWith(`${Constants.DISPLAY_NAME}: `, expect.anything(),
+                    expect.stringContaining('greet input initial value cannot be cloned'));
+            }
 
             binder.dispose();
         });

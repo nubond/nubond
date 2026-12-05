@@ -27,7 +27,7 @@ class RouteSlot {
 
         if (((firstChar == '[') && (lastChar != ']')) || 
             ((firstChar == '{') && (lastChar != '}') )) {
-            throw new Error(`${Constants.DISPLAY_NAME}: Router: wrong app initialization meta data detected: route template is wrong.\n Open bracket does not match with closed bracket. Example: [SLOT_NAME] or [SLOT_NAME=DEFAULT_VALUE] or {SLOT_NAME} or {SLOT_NAME=DEFAULT_VALUE}.`);
+            throw new Error(`${Constants.DISPLAY_NAME}: Router: wrong app initialization metadata detected: route template is wrong.\nOpening bracket does not match the closing bracket. Example: [SLOT_NAME] or [SLOT_NAME=DEFAULT_VALUE] or {SLOT_NAME} or {SLOT_NAME=DEFAULT_VALUE}.`);
         }
 
         this._slotType = firstChar == '['
@@ -42,12 +42,12 @@ class RouteSlot {
         } else {
             const splittedRoutePart = trimmedRoutePart.substring(1, trimmedRoutePart.length - 1).split('=');
             if (splittedRoutePart.length > 2) {
-                throw new Error(`${Constants.DISPLAY_NAME}: Router: wrong app initialization meta data detected: route template is wrong.\nThere can be only one default value. Example: [SLOT_NAME=DEFAULT_VALUE] or {SLOT_NAME=DEFAULT_VALUE}.`);
+                throw new Error(`${Constants.DISPLAY_NAME}: Router: wrong app initialization metadata detected: route template is wrong.\nThere can be only one default value. Example: [SLOT_NAME=DEFAULT_VALUE] or {SLOT_NAME=DEFAULT_VALUE}.`);
             }
 
             this.name = splittedRoutePart[0].trim();
             if (this.name.length == 0) {
-                throw new Error(`${Constants.DISPLAY_NAME}: Router: wrong app initialization meta data detected: route template is wrong.\nSlot name can't be empty.`);
+                throw new Error(`${Constants.DISPLAY_NAME}: Router: wrong app initialization metadata detected: route template is wrong.\nSlot name can't be empty.`);
             }
 
             if (splittedRoutePart.length == 2) {
@@ -455,7 +455,7 @@ export class Router implements IRouter {
                             this._onBeforeStateChangeCallBackEvent.raise(() => {
                                 if (preventStateChangeRollback) {
                                     if (this._getShowDebugInfo()) {
-                                        Console.warn('Router: current stage change is not preventable');
+                                        Console.warn('Router: current state change is not preventable.');
                                     }
                                 } else {
                                     isStateChangeAllowed = false;
@@ -464,7 +464,7 @@ export class Router implements IRouter {
                             Object.assign(Object.create(null), previousState), Object.assign(Object.create(null), newState),
                             previousPath, newPath);
                         } catch(ex) {
-                            Console.error(`Router: onBeforeStateChange call back execution error: ${ex}.`);
+                            Console.error(`Router: onBeforeStateChange callback execution error: ${ex}.`);
                         }
 
                         if (isStateChangeAllowed) {
@@ -479,19 +479,19 @@ export class Router implements IRouter {
                                 this._onAfterStateChangeCallBackEvent.raise(Object.assign(Object.create(null), previousState), Object.assign(Object.create(null), newState),
                                                                             previousPath, newPath);
                             } catch(ex) {
-                                Console.error(`Router: onAfterStateChange call back execution error: ${ex}.`);
+                                Console.error(`Router: onAfterStateChange callback execution error: ${ex}.`);
                             }
                         } else {
                             //reset internal state to previous one of possible
                             if (!this.setState(previousState)) {
-                                Console.error(`Router is not able roll-back to previous change, check route configuration`);
+                                Console.error(`Router is not able to roll back to the previous state, check route configuration.`);
                             }
                         }
                     }
                 } else {
                     //reset internal state to previous one of possible
                     if (!this.setState(previousState)) {
-                        Console.error(`Router is not able roll-back to previous change, check route configuration`);
+                        Console.error(`Router is not able to roll back to the previous state, check route configuration.`);
                     }
                 }
             } finally {
@@ -517,7 +517,7 @@ export class Router implements IRouter {
             } else {
                 if (!this._isSingleSlotted) {
                     result = false;
-                    Console.error('Router single slot state change cannot be used when there are more than one slot.');
+                    Console.error('Router single slot state change cannot be used when there is more than one slot.');
                     return result;
                 }
 
@@ -532,7 +532,7 @@ export class Router implements IRouter {
                         result = slot.setValue(expectedStateData[key]) && result;
                     } else {
                         result = false;
-                        Console.warn(`Router is not able to find matching slot for '${key}' key.`);
+                        Console.warn(`Router is not able to find a matching slot for '${key}' key.`);
                     }
                 }
             } else {
@@ -653,11 +653,11 @@ export class Router implements IRouter {
                                 routeState[slot.name!] = urlSlotValue;
                             } else { //constant
                                 if (this._getShowDebugInfo() && (urlSlotValue.toLowerCase() !== slot.value!.toLowerCase())) {
-                                    Console.warn(`Router: URL segment ${index + 1} is '${urlSlotValue}', expected constant '${slot.value}'`);
+                                    Console.warn(`Router: URL segment ${index + 1} is '${urlSlotValue}', expected constant '${slot.value}'.`);
                                 }
                             }
                         } catch (ex) {
-                            Console.error(`Router is not able to decodeURIComponent '${rawUrlSlotValue}', exception: ${ex}`);
+                            Console.error(`Router is not able to decodeURIComponent '${rawUrlSlotValue}', exception: ${ex}.`);
                         }
                     }
                 }   
@@ -681,7 +681,7 @@ export class Router implements IRouter {
                             try {
                                 routeState[this._routeSlotNames![keyIndex]] = decodeURIComponent(value);
                             } catch (ex) {
-                                Console.error(`Router is not able to decodeURIComponent '${value}', exception: ${ex}`);
+                                Console.error(`Router is not able to decodeURIComponent '${value}', exception: ${ex}.`);
                             }
                         }
                     }

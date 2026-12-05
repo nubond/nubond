@@ -612,7 +612,7 @@ describe('Projection (integration)', () => {
 
             expect(root.querySelector('b')!.hasAttribute('nb-encapsulated')).toBe(false);
             expect(texts(root, 'b')).toEqual(['T']);
-            expect(errorSpy).toHaveBeenCalledWith(expect.anything(), 'system (nb-encapsulated) attribute changes is not allowed');
+            expect(errorSpy).toHaveBeenCalledWith(expect.anything(), 'system (nb-encapsulated) attribute changes are not allowed.');
         });
 
         it('uses data-nb-encapsulated in W3C mode', () => {

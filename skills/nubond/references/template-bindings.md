@@ -173,7 +173,7 @@ The conditional form is **not a JS object literal**:
   whole binding fails, *neither* class is applied. The array form has the same separator:
   `[this.a, this.b]` is **one** entry whose comma operator yields only `this.b`, silently.
 - **A key may appear once** — a duplicate keeps the first entry and logs
-  `duplicated class name (<name>) found.`
+  `duplicate class name (<name>) found.`
 
 **Classes authored in the markup belong to the markup.** The element's `class="…"` list is
 snapshotted when the element is built, and `nb-class` never removes those classes:
@@ -243,7 +243,7 @@ idiom for boolean attributes is:
 
 Multiple of each per element are allowed. Two bindings resolving to the same name (including
 kebab/camel spellings of one property) keep the **first** and log
-`multiple handlers for one attribute/property (…) are not supported`.
+`multiple handlers for one attribute/property (…) are not supported.`
 
 **Guard rails** (rejected with an error pointing at the dedicated handler): `nb-attr:class`,
 `nb-attr:style`, `nb-attr:` targeting a framework `nb-*` attribute, `nb-prop:className`,
@@ -575,7 +575,7 @@ Pair it with a property setter when you need to react to the capture (see `patte
 - A `#`-bound input is delivered once per child *instance*: when an `nb-container` swaps to another
   container, the new context receives it again.
 - `nb-in:x` and `nb-in-ref:x` on one element share a key space: the `nb-in` one wins and the other is
-  rejected with `multiple handlers for one in (x) are not supported`.
+  rejected with `multiple handlers for one in (x) are not supported.`
 - An input update triggers change detection on the child. A container/component that declares
   inputs defers its *first* pass to a later task (so the first render already sees them) — for that
   moment after it enters the DOM, its own bindings, including its `nb-event`s, are not live yet.
@@ -634,7 +634,7 @@ into it binds in the context that *uses* the template — inside a container's t
   element bound by its own context.
 - An unnamed `nb-projection` cannot be mixed with multiple projections on the same host (error).
 - Duplicate *named* projections: the first wins; each later one is dropped with an error
-  (`Projection with duplicated name found: <name>.`).
+  (`Projection with duplicate name found: <name>.`).
 - **A slot with no matching projection keeps its own markup**, bound by the child, so whatever you put
   inside a `nb-project-to` element serves as fallback content. The fallback of a slot that *does* get a
   projection is never instantiated.

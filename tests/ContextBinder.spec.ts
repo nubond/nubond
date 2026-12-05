@@ -410,7 +410,7 @@ describe('ContextBinder', () => {
 
             expect(errorSpy).toHaveBeenCalledWith(
                 expect.anything(),
-                expect.stringContaining('has getter or setter')
+                expect.stringContaining('has a getter, a setter')
             );
             errorSpy.mockRestore();
         });
@@ -469,7 +469,7 @@ describe('ContextBinder', () => {
 
             expect(errorSpy).toHaveBeenCalledWith(
                 expect.anything(),
-                expect.stringContaining('should be configurable')
+                expect.stringContaining('is not configurable')
             );
             errorSpy.mockRestore();
         });
@@ -737,7 +737,7 @@ describe('ContextBinder', () => {
 
             expect(errorSpy).toHaveBeenCalledWith(
                 expect.anything(),
-                expect.stringContaining('has getter or setter')
+                expect.stringContaining('has a getter, a setter')
             );
             errorSpy.mockRestore();
         });
@@ -759,7 +759,7 @@ describe('ContextBinder', () => {
 
             expect(errorSpy).toHaveBeenCalledWith(
                 expect.anything(),
-                expect.stringContaining('should be configurable')
+                expect.stringContaining('is not configurable')
             );
             errorSpy.mockRestore();
         });
@@ -767,7 +767,7 @@ describe('ContextBinder', () => {
 
     describe('@Detector() + @Eventer() on the same property', () => {
         // A property carrying both decorators used to be decorated by the detector only: the eventer pass
-        // then found an accessor and rejected it with "has getter or setter". Both now share the detector's
+        // then found an accessor and rejected it with "has a getter, a setter". Both now share the detector's
         // accessor - a deep-unequal assignment schedules change detection AND dispatches the eventer's event.
         let errorSpy: jest.SpyInstance;
 
@@ -1025,7 +1025,7 @@ describe('ContextBinder', () => {
             jest.runAllTimers();
             context.value = 2;
 
-            const accessorErrors = errorSpy.mock.calls.filter(call => String(call[1]).includes('has getter or setter'));
+            const accessorErrors = errorSpy.mock.calls.filter(call => String(call[1]).includes('has a getter, a setter'));
             expect(accessorErrors).toHaveLength(2);
             expect(accessorErrors[0][0]).toBe(context);
             expect(accessorErrors[1][0]).toBe(context);
@@ -1047,7 +1047,7 @@ describe('ContextBinder', () => {
             jest.runAllTimers();
             context.value = 2;
 
-            const configurableErrors = errorSpy.mock.calls.filter(call => String(call[1]).includes('should be configurable'));
+            const configurableErrors = errorSpy.mock.calls.filter(call => String(call[1]).includes('is not configurable'));
             expect(configurableErrors).toHaveLength(2);
             expect(listener).not.toHaveBeenCalled();
 
@@ -1546,7 +1546,7 @@ describe('ContextBinder', () => {
 
             expect(errorSpy).toHaveBeenCalledWith(
                 expect.anything(),
-                expect.stringContaining('onContainerAttached call back execution error')
+                expect.stringContaining('onContainerAttached callback execution error')
             );
             errorSpy.mockRestore();
         });
@@ -1564,7 +1564,7 @@ describe('ContextBinder', () => {
 
             expect(errorSpy).toHaveBeenCalledWith(
                 expect.anything(),
-                expect.stringContaining('onContainerDetached call back execution error')
+                expect.stringContaining('onContainerDetached callback execution error')
             );
             errorSpy.mockRestore();
         });
@@ -1582,7 +1582,7 @@ describe('ContextBinder', () => {
 
             expect(errorSpy).toHaveBeenCalledWith(
                 expect.anything(),
-                expect.stringContaining('onInputsRefreshDone call back execution error')
+                expect.stringContaining('onInputsRefreshDone callback execution error')
             );
             errorSpy.mockRestore();
         });
@@ -1602,7 +1602,7 @@ describe('ContextBinder', () => {
 
             expect(errorSpy).toHaveBeenCalledWith(
                 expect.anything(),
-                expect.stringContaining('onDetectChangesDone call back execution error')
+                expect.stringContaining('onDetectChangesDone callback execution error')
             );
             errorSpy.mockRestore();
             jest.useRealTimers();
@@ -1619,7 +1619,7 @@ describe('ContextBinder', () => {
 
             expect(errorSpy).toHaveBeenCalledWith(
                 expect.anything(),
-                expect.stringContaining('onDispose call back execution error')
+                expect.stringContaining('onDispose callback execution error')
             );
             errorSpy.mockRestore();
         });
@@ -1743,7 +1743,7 @@ describe('ContextBinder', () => {
 
             expect(errorSpy).toHaveBeenCalledWith(
                 expect.anything(),
-                expect.stringContaining('context is already binded')
+                expect.stringContaining('context is already bound')
             );
             errorSpy.mockRestore();
         });
@@ -2801,9 +2801,13 @@ describe('ContextBinder', () => {
                 }
 
                 beforeAll(() => {
+                    // one class backs both entities, so the second registration reports its injectable as a duplicate
+                    const duplicateSpy = jest.spyOn(Console, 'error').mockImplementation(() => {});
                     Environment.addContainer('pipelineThrowing', Throwing as any, [], '<span data-out>built</span>', undefined);
                     Environment.addComponent('pipeline-throwing', Throwing as any, [], undefined as any, '<span>built</span>',
                                              undefined, undefined, undefined);
+                    expect(duplicateSpy).toHaveBeenCalledWith(expect.stringContaining("Injection 'Throwing' already exists"));
+                    duplicateSpy.mockRestore();
                 });
 
                 beforeEach(() => {

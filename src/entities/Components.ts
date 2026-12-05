@@ -115,7 +115,7 @@ class FullEntityWithComponentContextMetaData extends TemplateEntityMetaData {
                             try {
                                 el(true);
                             } catch (ex) {
-                                Console.error(el, `Component readyCallBack failed with exception: ${ex}`);
+                                Console.error(el, `Component readyCallBack failed with exception: ${ex}.`);
                             }
                         }
                     });
@@ -142,11 +142,11 @@ class FullEntityWithComponentContextMetaData extends TemplateEntityMetaData {
                             let errorMessage = `Invalid component '${this.name}': `;
 
                             if (Helpers.isNotEmptyString(error)) {
-                                errorMessage += `html response does not indicate success: ${error}.`;
+                                errorMessage += `HTML response does not indicate success: ${error}.`;
                             } else if (error === null) {
-                                errorMessage += 'provided html template data is not a string or this string is empty.';
+                                errorMessage += 'provided HTML template data is not a string or this string is empty.';
                             } else {
-                                errorMessage += 'nor html template, nor html template url, nor html template provider has been found.';
+                                errorMessage += 'neither an HTML template, nor an HTML template URL, nor an HTML template provider has been found.';
                             }
 
                             Console.error(errorMessage);
@@ -175,14 +175,14 @@ class FullEntityWithComponentContextMetaData extends TemplateEntityMetaData {
                         }, error => {
                             stylesFetchIsCompleted = true;
 
-                            let errorMessage = `Invalid component ${this.name}: `;
+                            let errorMessage = `Invalid component '${this.name}': `;
 
                             if (Helpers.isNotEmptyString(error)) {
                                 errorMessage += `style response does not indicate success: ${error}.`;
                             } else if (error === null) {
                                 errorMessage += 'provided style template data is not a string or this string is empty.';
                             } else {
-                                errorMessage += 'nor style template, nor style template url, nor style template provider has been found.';
+                                errorMessage += 'neither a style template, nor a style template URL, nor a style template provider has been found.';
                             }
 
                             Console.error(errorMessage);
@@ -202,7 +202,7 @@ class FullEntityWithComponentContextMetaData extends TemplateEntityMetaData {
             }
         } else {
             result = false;
-            Console.error(`Unable to get component '${this.name}' html and/or style template(s) in ${this.MAX_PREPARE_ATTEMPTS} attempts.`);    
+            Console.error(`Unable to get component '${this.name}' HTML and/or style template(s) in ${this.MAX_PREPARE_ATTEMPTS} attempts.`);    
         }
 
         return result;
@@ -253,12 +253,12 @@ export class Components extends TemplateEntity<FullEntityWithComponentContextMet
         const lowerCasedName = name.toLowerCase();
 
         if (!Helpers.isValidCustomElementName(lowerCasedName)) {
-            Console.error(`Component name ${lowerCasedName} is not valid custom element name.`);
+            Console.error(`Component name '${lowerCasedName}' is not a valid custom element name.`);
             return;
         }
 
         if (this.has(lowerCasedName)) {
-            Console.error(`Component with '${name}' name already exists, component name should be case-insensitive unique.`);
+            Console.error(`Component with '${name}' name already exists, component name should be unique (case-insensitive).`);
             return;
         }
 
@@ -331,7 +331,7 @@ export class Components extends TemplateEntity<FullEntityWithComponentContextMet
                                             adoptedStyleSheets.set(el, undefined);
                                             tryPushAdoptedStyleSheets();
 
-                                            Console.error(this, `unable to get ${el} adoptedStyle for component.`);
+                                            Console.error(this, `unable to get '${el}' adopted style for component.`);
                                         }
                                     }
                                 }
@@ -363,7 +363,7 @@ export class Components extends TemplateEntity<FullEntityWithComponentContextMet
             this.data.set(lowerCasedName, componentMetaData);
             this._injectables.register(context, dependencies);
         } catch (ex) {
-            Console.error(`Component '${name}' registration error: ${ex}`);
+            Console.error(`Component '${name}' registration error: ${ex}.`);
         }
     }
 }

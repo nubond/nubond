@@ -46,29 +46,29 @@ export class Properties extends Base implements IHandler<Map<string, IExpression
                         const propertyNameLower = propertyName.toLowerCase();
 
                         if ((propertyNameLower == 'classlist') || (propertyNameLower == 'classname')) {
-                            Console.error(nativeElement, `classes should be changed via ${Constants.HANDLERS.CLASS_HANDLER_ATTRIBUTE_NAME}`);
+                            Console.error(nativeElement, `classes should be changed via ${Constants.HANDLERS.CLASS_HANDLER_ATTRIBUTE_NAME}.`);
                         } else if (propertyNameLower == 'style') {
-                            Console.error(nativeElement, `styles should be changed via ${Constants.HANDLERS.STYLE_HANDLER_ATTRIBUTE_NAME}`);
+                            Console.error(nativeElement, `styles should be changed via ${Constants.HANDLERS.STYLE_HANDLER_ATTRIBUTE_NAME}.`);
                         } else if ((propertyNameLower == 'textcontent') || (propertyNameLower == 'innertext')) {
-                            Console.error(nativeElement, `text content should be changed via ${Constants.HANDLERS.VALUE_HANDLER_ATTRIBUTE_NAME}`);
+                            Console.error(nativeElement, `text content should be changed via ${Constants.HANDLERS.VALUE_HANDLER_ATTRIBUTE_NAME}.`);
                         } else if (propertyNameLower == 'innerhtml') {
-                            Console.error(nativeElement, `html content should be changed via ${Constants.HANDLERS.HTML_HANDLER_ATTRIBUTE_NAME}`);
+                            Console.error(nativeElement, `html content should be changed via ${Constants.HANDLERS.HTML_HANDLER_ATTRIBUTE_NAME}.`);
                         } else if (propertyNameLower == 'outerhtml') {
-                            Console.error(nativeElement, `outerHTML cannot be changed`);
+                            Console.error(nativeElement, `outerHTML cannot be changed.`);
                         } else if (propertyNameLower == '__proto__') {
-                            Console.error(nativeElement, `__proto__ cannot be changed`);
+                            Console.error(nativeElement, `__proto__ cannot be changed.`);
                         } else {
                             if (!this.nExpression.has(propertyName)) {
                                 this.nExpression.set(propertyName, ExpressionDetails.create(value!));   
                             } else {
-                                Console.error(nativeElement, `multiple handlers for one property (${propertyName}) are not supported`);
+                                Console.error(nativeElement, `multiple handlers for one property (${propertyName}) are not supported.`);
                             }
                         }
                     } else {
-                        Console.error(nativeElement, `property handler can't be empty`);
+                        Console.error(nativeElement, `property handler can't be empty.`);
                     }  
                 } else {
-                    Console.error(nativeElement, `property name can't be empty`);
+                    Console.error(nativeElement, `property name can't be empty.`);
                 }
             }
         } else {

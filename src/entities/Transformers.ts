@@ -36,17 +36,17 @@ export class Transformers {
         const lowerCasedName = name.toLowerCase();
 
         if (this._namesSet.has(lowerCasedName)) {
-            Console.error(`Transformers with '${name}' name already exists, transformer name should be case-insensitive unique.`);
+            Console.error(`Transformer with '${name}' name already exists, transformer name should be unique (case-insensitive).`);
             return;
         }
 
         if (Constants.EXPRESSIONS.RESERVED_CONTEXT_NAMES.has(lowerCasedName)) {
-            Console.error(`Transformers with '${name}' name cannot be created, this name is reserved.`);
+            Console.error(`Transformer with '${name}' name cannot be created, this name is reserved.`);
             return;
         }
 
         if (!Helpers.isValidIdentifier(name)) {
-            Console.error(`Transformers with '${name}' name cannot be created, '${name}' is not a valid identifier.`);
+            Console.error(`Transformer with '${name}' name cannot be created, '${name}' is not a valid identifier.`);
             return;
         }
 
@@ -60,7 +60,7 @@ export class Transformers {
                 const context = <ITransformerContext>injectables.resolve(transformer);
                 return context.transform.apply(context, [...arguments]);
             } catch (ex) {
-                Console.error(`Transformer '${name}' failed with exception: ${ex}`);
+                Console.error(`Transformer '${name}' failed with exception: ${ex}.`);
             }
         });
 

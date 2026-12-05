@@ -54,7 +54,7 @@ class TemplateEntityWithNameMetaData extends TemplateEntityMetaData {
                             try {
                                 el(true);
                             } catch (ex) {
-                                Console.error(el, `Template readyCallBack failed with exception: ${ex}`);
+                                Console.error(el, `Template readyCallBack failed with exception: ${ex}.`);
                             }
                         }
                     });
@@ -71,9 +71,9 @@ class TemplateEntityWithNameMetaData extends TemplateEntityMetaData {
                         if (Helpers.isNotEmptyString(error)) {
                             errorMessage += `response does not indicate success: ${error}.`;
                         } else if (error === null) {
-                            errorMessage += 'provided html template data is not a string or this string is empty.';
+                            errorMessage += 'provided HTML template data is not a string or this string is empty.';
                         } else {
-                            errorMessage += 'nor html template, nor html template url, nor html template provider has been found.';
+                            errorMessage += 'neither an HTML template, nor an HTML template URL, nor an HTML template provider has been found.';
                         }
 
                         Console.error(errorMessage);
@@ -92,7 +92,7 @@ class TemplateEntityWithNameMetaData extends TemplateEntityMetaData {
             }
         } else {
             result = false;
-            Console.error(`Unable to get template '${this.name}' html template in ${this.MAX_PREPARE_ATTEMPTS} attempts.`);
+            Console.error(`Unable to get template '${this.name}' HTML template in ${this.MAX_PREPARE_ATTEMPTS} attempts.`);
         }
 
         return result;
@@ -111,7 +111,7 @@ class TemplateEntityWithNameMetaData extends TemplateEntityMetaData {
                     if (templateAttribute !== null) {
                         const trimmedAttributeValue = templateAttribute.value.trim();
                         if (trimmedAttributeValue.startsWith(Constants.EXPRESSIONS.CONSTANT_BIND_PREFIX_CHAR) && (trimmedAttributeValue.substring(1).toLowerCase() === lowerName)) {
-                            const errorMessage = `Invalid template '${this.name}': html templates cannot reference themselves.`;
+                            const errorMessage = `Invalid template '${this.name}': HTML templates cannot reference themselves.`;
 
                             this.setHtmlTemplate(this._getShowDebugInfo() ? errorMessage : '', true);
 
@@ -139,7 +139,7 @@ export class Templates extends TemplateEntity<TemplateEntityWithNameMetaData> {
             if (templateMetaData!.isReady) {
                 return templateMetaData!.htmlTemplate!.content.cloneNode(true);
             } else {
-                Console.error(`Template '${name}' is not ready`);  
+                Console.error(`Template '${name}' is not ready.`);  
             }
         }
     }
@@ -150,7 +150,7 @@ export class Templates extends TemplateEntity<TemplateEntityWithNameMetaData> {
         const lowerCasedName = name.toLowerCase();
 
         if (this.has(lowerCasedName)) {
-            Console.error(`Template with '${name}' name already exists, template name should be case-insensitive unique.`);
+            Console.error(`Template with '${name}' name already exists, template name should be unique (case-insensitive).`);
             return;
         }
 

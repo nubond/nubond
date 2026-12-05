@@ -50,10 +50,10 @@ export class Styles extends Base implements IHandler<Map<string, IExpressionDeta
                         this.nExpression.set(stylePropertyName, ExpressionDetails.create(el.substring(firstSeparatorIndex + 1)));
                         this._previousStyles.set(stylePropertyName, this._nativeElement.style.getPropertyValue(stylePropertyName));   
                     } else {
-                        Console.error(nativeElement, `style property name can't be empty`);
+                        Console.error(nativeElement, `style property name can't be empty.`);
                     }
                 } else {
-                    Console.error(nativeElement, `has incorrect style expression '${expression}', expected: style-property1: value1; style-property2: value2. To escape ';' character use '\\;'`);
+                    Console.error(nativeElement, `incorrect style expression '${expression}', expected: style-property1: value1; style-property2: value2. To escape ';' character use '\\;'.`);
                 }
             }
         } else {

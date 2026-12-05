@@ -207,7 +207,7 @@ export class Helpers {
                                 : '');
         } catch (ex) {
             result = '';
-            Console.error(data, `stringification failed with exception: ${ex}`);
+            Console.error(data, `stringification failed with exception: ${ex}.`);
         }
 
         return result;

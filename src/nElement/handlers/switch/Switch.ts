@@ -150,7 +150,7 @@ export class Switch extends InitializableBase implements IHandler<IExpressionDet
                 that._default = undefined;
             };
         } else {
-            throw new Error('default is already defined');
+            throw new Error('default is already defined.');
         }
     }
 }

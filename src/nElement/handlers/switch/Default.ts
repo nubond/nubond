@@ -57,17 +57,17 @@ export class Default extends Base implements IHandler<IExpressionDetails>, IDisp
                     } catch {
                         this.hasNExpression = false;
 
-                        Console.error(nativeElement, `invalid operation: there should be only one ${Constants.HANDLERS.SWITCH_DEFAULT_HANDLER_ATTRIBUTE_NAME} for one ${Constants.HANDLERS.SWITCH_HANDLER_ATTRIBUTE_NAME}`);
+                        Console.error(nativeElement, `invalid operation: there should be only one ${Constants.HANDLERS.SWITCH_DEFAULT_HANDLER_ATTRIBUTE_NAME} for one ${Constants.HANDLERS.SWITCH_HANDLER_ATTRIBUTE_NAME}.`);
                     }
                 } else {
                     this.hasNExpression = false;
 
-                    Console.error(nativeElement, `invalid operation: ${Constants.HANDLERS.SWITCH_DEFAULT_HANDLER_ATTRIBUTE_NAME} must have direct ${Constants.HANDLERS.SWITCH_HANDLER_ATTRIBUTE_NAME} ${Constants.DISPLAY_NAME} parent`);
+                    Console.error(nativeElement, `invalid operation: ${Constants.HANDLERS.SWITCH_DEFAULT_HANDLER_ATTRIBUTE_NAME} must have a direct ${Constants.HANDLERS.SWITCH_HANDLER_ATTRIBUTE_NAME} ${Constants.DISPLAY_NAME} parent.`);
                 }
             } else {
                 this.hasNExpression = false;
 
-                Console.error(nativeElement, `invalid operation: ${Constants.HANDLERS.SWITCH_DEFAULT_HANDLER_ATTRIBUTE_NAME} can't have value`);
+                Console.error(nativeElement, `invalid operation: ${Constants.HANDLERS.SWITCH_DEFAULT_HANDLER_ATTRIBUTE_NAME} can't have a value.`);
             }
         } else {
             this.hasNExpression = false;

@@ -193,14 +193,14 @@ describe('Styles handler', () => {
             const el = createElementWithAttr('color: ctx.val;  : ctx.val2');
             const attrs = new Attributes(el, false);
             new Styles(el, attrs);
-            expect(errorSpy).toHaveBeenCalledWith(`${Constants.DISPLAY_NAME}: `, el, expect.stringContaining('has incorrect style expression'));
+            expect(errorSpy).toHaveBeenCalledWith(`${Constants.DISPLAY_NAME}: `, el, expect.stringContaining('incorrect style expression'));
         });
 
         it('should log error for expression without colon separator', () => {
             const el = createElementWithAttr('badExpression');
             const attrs = new Attributes(el, false);
             new Styles(el, attrs);
-            expect(errorSpy).toHaveBeenCalledWith(`${Constants.DISPLAY_NAME}: `, el, expect.stringContaining('has incorrect style expression'));
+            expect(errorSpy).toHaveBeenCalledWith(`${Constants.DISPLAY_NAME}: `, el, expect.stringContaining('incorrect style expression'));
         });
     });
 

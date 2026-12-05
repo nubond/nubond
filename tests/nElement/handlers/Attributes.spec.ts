@@ -767,7 +767,7 @@ describe('Attributes handler', () => {
             const attrs = new Attributes(el, false);
 
             expect(attrs.hasNExpression).toBe(false);
-            expect(consoleSpy).toHaveBeenCalledWith(`${Constants.DISPLAY_NAME}: `, el, 'system (nb-in:label) attribute changes is not allowed');
+            expect(consoleSpy).toHaveBeenCalledWith(`${Constants.DISPLAY_NAME}: `, el, 'system (nb-in:label) attribute changes are not allowed.');
             consoleSpy.mockRestore();
         });
 
@@ -901,7 +901,7 @@ describe('Attributes handler', () => {
 
             it('still reports an empty known handler', () => {
                 create({ 'nb-value': '' });
-                expect(errors()).toEqual(['incorrect binding found, nb-value attributes should have value.']);
+                expect(errors()).toEqual(['incorrect binding found, nb-value attributes should have a value.']);
             });
         });
 
@@ -910,7 +910,7 @@ describe('Attributes handler', () => {
                 const { handler } = create({ 'nb-value': 'this.x', [name]: 'this.y' });
 
                 expect(errors()).toHaveLength(1);
-                expect(errors()[0]).toMatch(new RegExp(`^incorrect binding found, ${name} should have meta value`));
+                expect(errors()[0]).toMatch(new RegExp(`^incorrect binding found, ${name} should have a meta value`));
                 expect(handler.getAll().has(name)).toBe(false);
             });
 
@@ -922,7 +922,7 @@ describe('Attributes handler', () => {
             it('reports the W3C spelling too', () => {
                 Constants.changeCompliancyWithW3C(true);
                 create({ 'data-nb-in': 'this.a' });
-                expect(errors()[0]).toMatch(/^incorrect binding found, data-nb-in should have meta value/);
+                expect(errors()[0]).toMatch(/^incorrect binding found, data-nb-in should have a meta value/);
             });
         });
 
@@ -955,7 +955,7 @@ describe('Attributes handler', () => {
             it.each(['nb-value', 'nb-repeat', 'nb-var:x', 'nb-in:x', 'nb-in-ref:y', 'nb-projection', 'nb-component'])(
                 'rejects nb-attr:%s as a system attribute', (target) => {
                     expect(bindsTarget(target)).toBe(false);
-                    expect(errors()).toEqual([`system (${target}) attribute changes is not allowed`]);
+                    expect(errors()).toEqual([`system (${target}) attribute changes are not allowed.`]);
                 });
 
             it.each(['nb-index', 'nb-variant', 'nb-custom'])('binds the look-alike nb-attr:%s (L-16)', (target) => {
@@ -965,7 +965,7 @@ describe('Attributes handler', () => {
 
             it.each(['nb-in', 'nb-in-ref', 'nb-var', 'nb-event', 'nb-prop', 'nb-attr', 'nb-aspect'])('rejects a bare prefix name nb-attr:%s as a system attribute', (target) => {
                 expect(bindsTarget(target)).toBe(false);
-                expect(errors()).toEqual([`system (${target}) attribute changes is not allowed`]);
+                expect(errors()).toEqual([`system (${target}) attribute changes are not allowed.`]);
             });
         });
     });

@@ -97,17 +97,17 @@ export class Repeat extends InitializableBase implements IHandler<IExpressionDet
                     const itemPrefixed = this.getContextParameterName(Constants.EXPRESSIONS.ITEM_EXECUTION_PARAM_NAME, prefix);
                     if (Environment.transformers.names.indexOf(itemPrefixed) >= 0) {
                         isValidPrefix = false;
-                        Console.error(nativeElement,`repeat prefix '${prefix}' name cannot be created, it is conflicting with ${itemPrefixed} transformer.`);
+                        Console.error(nativeElement,`repeat prefix '${prefix}' name cannot be created, it conflicts with the '${itemPrefixed}' transformer.`);
                     } else {
                         const indexPrefixed = this.getContextParameterName(Constants.EXPRESSIONS.INDEX_EXECUTION_PARAM_NAME, prefix);
                         if (Environment.transformers.names.indexOf(indexPrefixed) >= 0) {
                             isValidPrefix = false;
-                            Console.error(nativeElement,`repeat prefix '${prefix}' name cannot be created, it is conflicting with ${indexPrefixed} transformer.`);
+                            Console.error(nativeElement,`repeat prefix '${prefix}' name cannot be created, it conflicts with the '${indexPrefixed}' transformer.`);
                         } else {
                             const totalCountPrefixed = this.getContextParameterName(Constants.EXPRESSIONS.TOTAL_COUNT_EXECUTION_PARAM_NAME, prefix);
                             if (Environment.transformers.names.indexOf(totalCountPrefixed) >= 0) {
                                 isValidPrefix = false;
-                                Console.error(nativeElement,`repeat prefix '${prefix}' name cannot be created, it is conflicting with ${totalCountPrefixed} transformer.`);
+                                Console.error(nativeElement,`repeat prefix '${prefix}' name cannot be created, it conflicts with the '${totalCountPrefixed}' transformer.`);
                             }
                         }
                     }
@@ -214,7 +214,7 @@ export class Repeat extends InitializableBase implements IHandler<IExpressionDet
                     }
                 } else {
                     if (this._showDebugInfo) {
-                        Console.warn(this._nativeElement, "Low performance for repeat expression is expected, consider refactoring to repeat thru array-like objects and not over: ", rawData);
+                        Console.warn(this._nativeElement, "Low performance is expected for this repeat expression, consider iterating over array-like objects instead of: ", rawData);
                     }
 
                     let propNames: Array<string> = [];

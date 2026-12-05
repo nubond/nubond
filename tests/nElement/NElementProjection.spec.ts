@@ -379,7 +379,7 @@ describe('NElementProjection', () => {
             expect(s.textContent).toBe('first');
             expect(errorSpy).toHaveBeenCalledTimes(1);
             expect(errorSpy).toHaveBeenCalledWith(`${Constants.DISPLAY_NAME}: `, source,
-                'element projection data is corrupted. Projection with duplicated name found: header.');
+                'element projection data is corrupted. Projection with duplicate name found: header.');
             errorSpy.mockRestore();
         });
 

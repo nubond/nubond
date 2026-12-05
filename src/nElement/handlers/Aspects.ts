@@ -167,7 +167,7 @@ export class Aspects extends Base implements IHandler<Map<string, IAspectBinding
                                                                 adoptedStyleSheets.set(el, undefined);
                                                                 tryPushAdoptedStyleSheets();
 
-                                                                Console.error(nativeElement, `unable to get ${el} adoptedStyle for aspect with '${aspectName}' name.`);
+                                                                Console.error(nativeElement, `unable to get '${el}' adopted style for aspect with '${aspectName}' name.`);
                                                             }
                                                         }
                                                     }
@@ -180,13 +180,13 @@ export class Aspects extends Base implements IHandler<Map<string, IAspectBinding
                                 Console.error(nativeElement, `aspect with '${aspectName}' name cannot be constructed.`);
                             }
                         } else {
-                            Console.error(nativeElement, `multiple handlers for one aspect (${aspectName}) are not supported`);
+                            Console.error(nativeElement, `multiple handlers for one aspect (${aspectName}) are not supported.`);
                         }
                     } else {
-                        Console.error(nativeElement, `aspect with '${aspectName}' name not found`);
+                        Console.error(nativeElement, `aspect with '${aspectName}' name not found.`);
                     }  
                 } else {
-                    Console.error(nativeElement, `aspect name can't be empty`);
+                    Console.error(nativeElement, `aspect name can't be empty.`);
                 }
             }
 
@@ -277,13 +277,13 @@ export class Aspects extends Base implements IHandler<Map<string, IAspectBinding
                         try {
                             value.aspect.onDispose!();
                         } catch (ex) {
-                            disposeErrors.push(`aspect ${key} context dispose failed with exception: ${ex}`);
+                            disposeErrors.push(`aspect '${key}' context disposal failed with exception: ${ex}`);
                         }
                     }
                 }
 
                 if (disposeErrors.length > 0) {
-                    throw new Error(`one or more aspect context dispose failed: ${disposeErrors.join(',')}`);
+                    throw new Error(`one or more aspect context disposals failed: ${disposeErrors.join(',')}`);
                 }
             }
         }

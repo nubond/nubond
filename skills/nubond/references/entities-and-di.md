@@ -234,7 +234,7 @@ shadow root and app roots ignore the array — there the call is a pure registra
 
 > **`$Template` must run before the template is first used.** `nb-template="@name"` is resolved while
 > the element tree is being constructed, not at bind time, and an unregistered name logs
-> `template 'X' not found` with no retry. Register templates at module scope or in an explicit
+> `template 'X' not found.` with no retry. Register templates at module scope or in an explicit
 > initializer called before `@AppRoot` is evaluated — the showcase's
 > `TemplatesProvider.defineTemplates()` pattern. `$AdoptedStyle` has no such constraint: components
 > resolve style names lazily and asynchronously.

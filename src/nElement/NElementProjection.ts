@@ -48,7 +48,7 @@ export class NElementProjection {
 
                                     projections.set(projection.value, clone);
                                 } else {
-                                    Console.error(sourceElement, `element projection data is corrupted. Projection with duplicated name found: ${projection.value}.`);
+                                    Console.error(sourceElement, `element projection data is corrupted. Projection with duplicate name found: ${projection.value}.`);
                                 }
                             }
 

@@ -104,7 +104,7 @@ export class NTreeElement implements INTreeElement {
             try {
                 this._onDisposeCallBackEvent!.raise();
             } catch(ex) {
-                Console.error(this.nativeElement, `onDispose call back execution error: ${ex}`);
+                Console.error(this.nativeElement, `onDispose callback execution error: ${ex}.`);
             }
         }
 
@@ -419,7 +419,7 @@ export class NElement extends NTreeElement implements INElement {
             if ((this.parent !== null) && (this.nativeElement.parentNode !== null)) {
                 this._clone!(this._contextBinder, this.parent, this);
             } else {
-                Console.error(this.nativeElement, 'attempt to clone orphaned element');
+                Console.error(this.nativeElement, 'attempt to clone an orphaned element.');
             }
         }
     }
@@ -433,7 +433,7 @@ export class NElement extends NTreeElement implements INElement {
                     try {
                         el.dispose();
                     } catch(ex) {
-                        Console.error(this.nativeElement, 'handler', el, `dispose error: ${ex}`);
+                        Console.error(this.nativeElement, 'handler', el, `dispose error: ${ex}.`);
                     }
                 }
             }
@@ -454,7 +454,7 @@ export class NElement extends NTreeElement implements INElement {
                                                                                                               this.nativeElement, 
                                                                                                               executionParams));
                 } catch(ex) {
-                    Console.error(this.nativeElement, 'handler', el, `bind error: ${ex}`);
+                    Console.error(this.nativeElement, 'handler', el, `bind error: ${ex}.`);
                 }
 
                 //breaking bind sequence due to optimization
@@ -477,7 +477,7 @@ export class NElement extends NTreeElement implements INElement {
                             this._isStable = false;
                         }
                     } catch(ex) {
-                        Console.error(this.nativeElement, 'handler', el ,`commit error: ${ex}`);
+                        Console.error(this.nativeElement, 'handler', el ,`commit error: ${ex}.`);
                     }
                 }
             }
@@ -575,7 +575,7 @@ export class NElement extends NTreeElement implements INElement {
                                                                      ((el.nodeType == Node.TEXT_NODE) &&
                                                                       Helpers.isNotEmptyString(el.textContent) &&
                                                                       (el.textContent!.trim().length > 0)))) {
-                Console.warn(this.nativeElement, `element original children will be replaced by '${childElementsChangers[0].name}'`);
+                Console.warn(this.nativeElement, `element's original children will be replaced by '${childElementsChangers[0].name}'.`);
             }
         }
 
